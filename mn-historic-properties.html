@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>MN Historic Properties Database</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#080e1c;font-family:'DM Sans',sans-serif;color:#cbd5e1}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#111827}
+::-webkit-scrollbar-thumb{background:#1f2d42;border-radius:4px}
+input,select,textarea{font-family:'DM Sans',sans-serif;outline:none;color:#e2e8f0}
+input:focus,select:focus,textarea:focus{border-color:#22d3a0!important;box-shadow:0 0 0 3px rgba(34,211,160,.12)!important}
+button{cursor:pointer;font-family:'DM Sans',sans-serif}
+select option{background:#0d1424;color:#e2e8f0}
+a{color:#22d3a0;text-decoration:none}
+
+#app{display:flex;min-height:100vh}
+
+/* ── Sidebar ── */
+#sidebar{width:236px;min-width:236px;background:#0b1120;border-right:1px solid #131e30;display:flex;flex-direction:column;padding:20px 0 16px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:11px;align-items:center;padding:0 18px 22px}
+.brand-mark{width:36px;height:36px;background:linear-gradient(135deg,#22d3a0,#0ea5e9);border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;color:#021a0e;flex-shrink:0;letter-spacing:.5px}
+.brand-name{font-size:12px;font-weight:700;color:#e2e8f0;line-height:1.3}
+.brand-sub{font-size:10px;color:#7a9ab4;margin-top:1px;line-height:1.3}
+.nav-btn{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;border:none;background:transparent;color:#94b4cc;font-size:13px;font-weight:500;text-align:left;transition:all .15s;width:100%}
+.nav-btn:hover{color:#f1f5f9;background:rgba(255,255,255,.07)}
+.nav-btn.active{background:rgba(34,211,160,.12);color:#22d3a0}
+.nav-icon{font-size:15px;width:20px;text-align:center;flex-shrink:0}
+.sidebar-divider{height:1px;background:#111f30;margin:14px 18px}
+.overview-panel{padding:0 18px}
+.overview-title{font-size:9px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#6a8aa4;margin-bottom:10px}
+.ov-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.ov-label{font-size:11px;color:#7a9ab4}
+.ov-val{font-size:12px;font-weight:700;color:#a8c0d4;font-family:'DM Mono',monospace}
+.ov-val.green{color:#22d3a0;font-size:11px}
+.sidebar-spacer{flex:1}
+.sidebar-footer{padding:0 14px;display:flex;flex-direction:column;gap:8px}
+.save-tag{font-size:11px;color:#6a8aa4;display:flex;align-items:center;gap:6px;padding:0 4px}
+.save-dot{display:inline-block;width:8px;height:8px;border-radius:50%}
+.csv-btn{padding:8px 12px;border-radius:6px;border:1px solid #2a3f55;background:transparent;color:#8aaac4;font-size:12px;font-weight:500;text-align:center}
+.csv-btn:hover{color:#b4cce0;border-color:#4a6a84}
+.new-site-btn{padding:9px 12px;border-radius:7px;border:none;background:#22d3a0;color:#021a0e;font-size:13px;font-weight:700;text-align:center}
+.new-site-btn:hover{background:#1ab88a}
+
+/* ── Main ── */
+#main{flex:1;padding:28px 32px;overflow-y:auto;min-width:0}
+.page-header{margin-bottom:18px}
+.page-title{font-size:24px;font-weight:700;color:#f1f5f9;letter-spacing:-.4px}
+.page-subtitle{font-size:13px;color:#7a9ab4;margin-top:3px}
+
+/* ── Filters ── */
+.filter-bar{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.search-wrap{flex:2;min-width:180px;position:relative}
+.search-icon{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:#7a9ab4;font-size:15px;pointer-events:none}
+.search-input{width:100%;padding:8px 11px 8px 33px;background:#0b1120;border:1px solid #1a2535;border-radius:7px;font-size:13px;color:#e2e8f0}
+.filter-select{flex:1;min-width:126px;padding:8px 9px;background:#0b1120;border:1px solid #1a2535;border-radius:7px;color:#a8c0d4;font-size:12px}
+.clear-btn{padding:7px 13px;background:transparent;border:1px solid #1a2535;border-radius:7px;color:#8aaac4;font-size:12px}
+.clear-btn:hover{color:#c4ddef}
+
+/* ── Table ── */
+.table-wrap{background:#0b1120;border-radius:10px;border:1px solid #131e30;overflow:hidden}
+table{width:100%;border-collapse:collapse}
+thead tr{background:#080e1c}
+th{padding:10px 15px;text-align:left;font-size:9px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#6a8aa4;border-bottom:1px solid #111827;white-space:nowrap}
+tbody tr{border-bottom:1px solid #0d1424;cursor:pointer;transition:background .1s}
+tbody tr:hover{background:rgba(255,255,255,.04)}
+td{padding:12px 15px;font-size:13px;color:#a8c0d4;vertical-align:middle}
+td.site-name{font-weight:600;color:#f1f5f9}
+td.mono{font-family:'DM Mono',monospace;font-size:12px;color:#22d3a0}
+td.mono.empty{color:#6a8aa4}
+td.center{text-align:center}
+.empty-row td{padding:3rem;text-align:center;color:#6a8aa4;font-style:italic;font-size:13px}
+
+/* ── Chips ── */
+.chip{display:inline-flex;align-items:center;padding:2px 9px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}
+
+/* ── Map ── */
+.map-outer{display:flex;gap:0;background:#0b1120;border-radius:12px;border:1px solid #1a2535;overflow:hidden;height:560px}
+/* Leaflet popup dark theme */
+.mn-popup .leaflet-popup-content-wrapper{background:#0d1628;border:1px solid #22d3a044;border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.6);padding:0}
+.mn-popup .leaflet-popup-content{margin:14px 16px;width:auto !important}
+.mn-popup .leaflet-popup-tip-container{display:none}
+.mn-popup .leaflet-popup-close-button{color:#64748b !important;font-size:16px !important;top:8px !important;right:10px !important}
+.leaflet-container{background:#0b1120 !important}
+.leaflet-control-zoom a{background:#0d1628 !important;color:#94a3b8 !important;border-color:#1e2d45 !important}
+.leaflet-control-zoom a:hover{background:#1e2d45 !important;color:#e2e8f0 !important}
+.leaflet-attribution-flag{display:none !important}
+.leaflet-control-attribution{background:rgba(8,14,28,.8) !important;color:#334155 !important;font-size:10px !important}
+.leaflet-control-attribution a{color:#475569 !important}
+.map-sidebar{width:220px;border-left:1px solid #1a2535;display:flex;flex-direction:column;padding:16px 0}
+.map-sidebar-title{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#6a8aa4;padding:0 16px;margin-bottom:10px}
+.map-list{overflow-y:auto;flex:1}
+.map-list-row{padding:9px 16px;border-bottom:1px solid #111827;cursor:pointer;transition:background .15s}
+.map-list-row:hover{background:rgba(34,211,160,.06)}
+.map-row-name{font-weight:600;font-size:12px;color:#e2e8f0;margin-bottom:1px}
+.map-row-sub{font-size:11px;color:#7a9ab4}
+.map-row-proj{font-size:11px;color:#38bdf8;margin-top:1px}
+
+/* ── Site Detail ── */
+.back-btn{background:none;border:none;color:#22d3a0;font-size:13px;font-weight:500;padding:0 0 18px 0;display:flex;align-items:center;gap:6px}
+.back-btn:hover{color:#1ab88a}
+.site-card{background:#0b1120;border-radius:12px;border:1px solid #131e30;padding:22px 26px;margin-bottom:20px}
+.site-card-inner{display:flex;gap:20px;justify-content:space-between;flex-wrap:wrap}
+.eyebrow{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#6a8aa4;margin-bottom:5px}
+.site-name-h{font-size:22px;font-weight:700;color:#f1f5f9;margin-bottom:4px;letter-spacing:-.3px}
+.site-addr{font-size:13px;color:#7a9ab4}
+.site-tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.site-notes{font-size:13px;color:#8aaac4;line-height:1.6;margin-top:12px;border-top:1px solid #111827;padding-top:12px}
+.btn-row{display:flex;gap:8px;align-self:flex-start;flex-shrink:0}
+.btn{padding:8px 18px;border-radius:7px;font-size:13px;font-weight:500;border:1px solid;transition:all .15s}
+.btn-default{background:transparent;color:#a8c0d4;border-color:#1e2d45}
+.btn-default:hover{color:#c4ddef;border-color:#334155}
+.btn-danger{background:transparent;color:#f87171;border-color:rgba(248,113,113,.4)}
+.btn-danger:hover{background:rgba(248,113,113,.08)}
+.btn-primary{background:#22d3a0;color:#021a0e;border-color:#22d3a0}
+.btn-primary:hover{background:#1ab88a}
+
+.sec-bar{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.sec-title{font-size:13px;font-weight:700;color:#7a9ab4;letter-spacing:.5px;text-transform:uppercase}
+.add-proj-btn{padding:7px 16px;border-radius:6px;border:1px solid rgba(34,211,160,.3);background:rgba(34,211,160,.07);color:#22d3a0;font-size:12px;font-weight:600}
+.add-proj-btn:hover{background:rgba(34,211,160,.14)}
+.empty-projects{background:#0b1120;border:1px dashed #131e30;border-radius:10px;padding:28px;text-align:center;color:#6a8aa4;font-size:13px;font-style:italic}
+
+.proj-list{display:flex;flex-direction:column;gap:12px;margin-bottom:20px}
+.proj-card{background:#0b1120;border:1px solid #131e30;border-radius:11px;padding:18px 22px;transition:all .18s;box-shadow:0 2px 12px rgba(0,0,0,.25)}
+.proj-card:hover{border-color:#22d3a0;box-shadow:0 6px 24px rgba(0,0,0,.35);transform:translateY(-1px)}
+.proj-card-top{display:flex;gap:16px;justify-content:space-between;flex-wrap:wrap}
+.proj-name{font-size:15px;font-weight:700;color:#e2e8f0;margin-top:4px}
+.proj-desc{font-size:13px;color:#8aaac4;line-height:1.6;margin-top:5px}
+.meta-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid #111827}
+.meta-item{}
+.meta-k{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#6a8aa4;margin-bottom:3px}
+.meta-v{font-size:12px;font-family:'DM Mono',monospace;color:#a8c0d4}
+.meta-v.green{color:#22d3a0}
+.meta-v.purple{color:#a78bfa}
+.team-wrap{margin-top:14px;padding-top:14px;border-top:1px solid #111827}
+.team-lbl{font-size:9px;font-weight:700;letter-spacing:1.8px;text-transform:uppercase;color:#6a8aa4;margin-bottom:10px}
+.team-chips{display:flex;flex-wrap:wrap;gap:8px}
+.team-chip{background:#080e1c;border:1px solid #131e30;border-radius:8px;padding:9px 13px;min-width:150px}
+.team-role{font-size:9px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#38bdf8;margin-bottom:3px}
+.team-firm{font-size:12px;font-weight:600;color:#e2e8f0}
+.team-contact{font-size:11px;color:#7a9ab4;margin-top:2px}
+
+/* ── Forms ── */
+.form-card{background:#0b1120;border-radius:12px;border:1px solid #131e30;padding:26px 30px;max-width:760px}
+.form-bread{font-size:11px;color:#6a8aa4;margin-bottom:7px}
+.form-bread span{color:#8aaac4}
+.form-h{font-size:19px;font-weight:700;color:#f1f5f9;margin-bottom:22px;letter-spacing:-.3px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px 18px;margin-bottom:22px}
+.form-grid .span2{grid-column:1/-1}
+.field-label{display:block;font-size:10px;font-weight:700;letter-spacing:1.2px;text-transform:uppercase;color:#7a9ab4;margin-bottom:6px}
+.inp{width:100%;padding:8px 11px;background:#080e1c;border:1px solid #1a2535;border-radius:7px;color:#e2e8f0;font-size:13px;transition:all .15s}
+.inp[type=date]{color-scheme:dark}
+textarea.inp{resize:vertical}
+.form-foot{display:flex;gap:10px;justify-content:flex-end;padding-top:18px;border-top:1px solid #111827}
+.team-form-section{border-top:1px solid #1a2535;padding-top:20px;margin-bottom:24px}
+.team-form-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.team-form-title{font-size:13px;font-weight:600;color:#7a9ab4;letter-spacing:.3px}
+.add-member-btn{padding:6px 14px;border-radius:6px;border:1px solid #2a3f55;background:transparent;color:#8aaac4;font-size:12px;transition:all .15s}
+.add-member-btn:hover{border-color:#22d3a0;color:#22d3a0}
+.team-form-row{display:flex;gap:8px;margin-bottom:10px;align-items:center}
+.rm-btn{background:none;border:none;color:#4a6a84;font-size:18px;padding:0 4px;line-height:1;transition:color .15s}
+.rm-btn:hover{color:#f87171}
+.no-team-msg{font-size:13px;color:#7a9ab4;font-style:italic}
+
+/* ── Toast ── */
+#toast{position:fixed;bottom:22px;right:22px;color:#e2e8f0;padding:11px 18px;border-radius:8px;font-size:13px;font-weight:500;z-index:1000;box-shadow:0 8px 32px rgba(0,0,0,.6);backdrop-filter:blur(12px);border:1px solid rgba(255,255,255,.06);display:none;animation:toastIn .22s ease}
+@keyframes toastIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.page-anim{animation:fadeIn .25s ease}
+</style>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="brand-mark">MN</div>
+      <div>
+        <div class="brand-name">Historic Properties</div>
+        <div class="brand-sub">Public Funding Database</div>
+      </div>
+    </div>
+    <div class="nav-section">
+      <button class="nav-btn active" id="nav-list" onclick="showView('list')">
+        <span class="nav-icon">≡</span> Sites
+      </button>
+      <button class="nav-btn" id="nav-map" onclick="showView('map')">
+        <span class="nav-icon">◎</span> Map View
+      </button>
+      <button class="nav-btn" id="nav-sources" onclick="showView('sources')">
+        <span class="nav-icon">⊞</span> Data Sources
+      </button>
+    </div>
+    <div class="sidebar-divider"></div>
+    <div class="overview-panel">
+      <div class="overview-title">Overview</div>
+      <div class="ov-row"><span class="ov-label">Sites</span><span class="ov-val" id="ov-sites">—</span></div>
+      <div class="ov-row"><span class="ov-label">Projects</span><span class="ov-val" id="ov-projects">—</span></div>
+      <div class="ov-row"><span class="ov-label">NRHP Listed</span><span class="ov-val" id="ov-nrhp">—</span></div>
+      <div class="sidebar-divider" style="margin:10px 0 8px"></div>
+      <div class="ov-row"><span class="ov-label">Funding Tracked</span><span class="ov-val green" id="ov-funding">—</span></div>
+    </div>
+    <div class="sidebar-spacer"></div>
+    <div class="sidebar-footer">
+      <div class="save-tag" id="save-tag"><span class="save-dot" id="save-dot" style="background:#22d3a0"></span> All saved</div>
+      <button class="csv-btn" onclick="exportCSV()">↓ Export CSV</button>
+      <button class="new-site-btn" onclick="showView('addSite')">+ Add Site</button>
+    </div>
+  </aside>
+  <main id="main"></main>
+</div>
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+// DATA
+// ══════════════════════════════════════════════════════════════════════════════
+const MN_DISTRICTS=["District 1","District 2","District 3","District 4","District 5","District 6","District 7","District 8"];
+const PROJECT_TYPES=["Architectural rehabilitation","Historic structure report","Archaeological survey","National Register nomination","Historic district study","Planning/design guidelines","Education/interpretation","Conditions assessment","Collections care","Exhibit development"];
+const FUNDING_SOURCES=["State grants (MN SHPO, Legacy funds)","Federal grants (NPS, HUD, etc.)","Local/county public funding","Multiple sources"];
+const STATUSES=["Planning","Active","Completed","On Hold"];
+const ROLES=["Architect","Historian","Archaeologist","Structural Engineer","Landscape Architect","Planner","Conservator","Interpreter","Other"];
+const PROPERTY_TYPES=["Residential","Commercial","Government / Civic","Religious","Agricultural","Industrial","Bridge / Infrastructure","Landscape / Park","Archaeological Site","Historic District","Other"];
+const MN_COUNTIES=["Aitkin","Anoka","Becker","Beltrami","Benton","Big Stone","Blue Earth","Brown","Carlton","Carver","Cass","Chippewa","Chisago","Clay","Clearwater","Cook","Cottonwood","Crow Wing","Dakota","Dodge","Douglas","Faribault","Fillmore","Freeborn","Goodhue","Grant","Hennepin","Houston","Hubbard","Isanti","Itasca","Jackson","Kanabec","Kandiyohi","Kittson","Koochiching","Lac qui Parle","Lake","Lake of the Woods","Le Sueur","Lincoln","Lyon","Mahnomen","Marshall","Martin","McLeod","Meeker","Mille Lacs","Morrison","Mower","Murray","Nicollet","Nobles","Norman","Olmsted","Otter Tail","Pennington","Pine","Pipestone","Polk","Pope","Ramsey","Red Lake","Redwood","Renville","Rice","Rock","Roseau","Scott","Sherburne","Sibley","St. Louis","Stearns","Steele","Stevens","Swift","Todd","Traverse","Wabasha","Wadena","Waseca","Washington","Watonwan","Wilkin","Winona","Wright","Yellow Medicine"];
+const STATUS_COLORS={Completed:"#22d3a0",Active:"#38bdf8",Planning:"#f59e0b","On Hold":"#6b7280"};
+
+const SEED_SITES=[
+{id:"s-clg-1",name:"Albert Lea Commercial Historic District",address:"Broadway, Albert Lea, MN 56007",city:"Albert Lea",county:"Freeborn",congressionalDistrict:"District 1",lat:43.6481,lng:-93.3677,nrhpListed:true,nrhpYear:1987,propertyType:"Historic District",notes:"Listed on the National Register in 1987 and expanded in 2003.",projects:[{id:"p-clg-1a",name:"Design Guidelines",type:"Planning/design guidelines",status:"Completed",dateFunded:"2023-01-01",dateCompleted:"",fundingSource:"Federal grants (NPS, HUD, etc.)",grantProgram:"MN SHPO CLG Grant",grantAmount:20000,grantee:"City of Albert Lea",description:"Prepare design guidelines for the Albert Lea Commercial Historic District.",team:[]}]},
+{id:"s-clg-2",name:"Downtown Fergus Falls Historic Area",address:"Downtown, Fergus Falls, MN 56537",city:"Fergus Falls",county:"Otter Tail",congressionalDistrict:"District 7",lat:46.2833,lng:-96.0774,nrhpListed:false,nrhpYear:"",propertyType:"Historic District",notes:"Five-block area of downtown Fergus Falls surveyed for historic significance.",projects:[{id:"p-clg-2a",name:"Downtown Survey",type:"Historic district study",status:"Completed",dateFunded:"2023-01-01",dateCompleted:"",fundingSource:"Federal grants (NPS, HUD, etc.)",grantProgram:"MN SHPO CLG Grant",grantAmount:10000,grantee:"City of Fergus Falls",description:"Intensive level survey of buildings located within a five block area of downtown Fergus Falls.",team:[]}]},
+{id:"s-clg-3",name:"Fifth Street SE Historic District",address:"5th St SE, Minneapolis, MN 55414",city:"Minneapolis",county:"Hennepin",congressionalDistrict:"District 5",lat:44.9789,lng:-93.2354,nrhpListed:true,nrhpYear:1976,propertyType:"Historic District",notes:"Locally designated in 1976; approximately 80 buildings resurveyed.",projects:[{id:"p-clg-3a",name:"5th St SE Historic District Resurvey",type:"Historic district study",status:"Completed",dateFunded:"2023-01-01",dateCompleted:"",fundingSource:"Federal grants (NPS, HUD, etc.)",grantProgram:"MN SHPO CLG Grant",grantAmount:20000,grantee:"City of Minneapolis",description:"Intensive level resurvey of approximately 80 buildings within the Fifth Street Southeast Historic District.",team:[]}]},
+{id:"s-clg-4",name:"St. Cloud Historic Districts",address:"Downtown, St. Cloud, MN 56301",city:"St. Cloud",county:"Stearns",congressionalDistrict:"District 6",lat:45.5579,lng:-94.1632,nrhpListed:true,nrhpYear:1985,propertyType:"Historic District",notes:"Commercial and residential historic districts within the city.",projects:[{id:"p-clg-4a",name:"Design Guidelines for Historic Districts",type:"Planning/design guidelines",status:"Completed",dateFunded:"2023-01-01",dateCompleted:"",fundingSource:"Federal grants (NPS, HUD, etc.)",grantProgram:"MN SHPO CLG Grant",grantAmount:33993,grantee:"City of St. Cloud",description:"Prepare two design guideline manuals for commercial and residential properties located within the city's historic districts.",team:[]}]},
+{id:"s-22-1",name:"Swedish Evangelical Lutheran Mission Church",address:"Red Wing, MN 55066",city:"Red Wing",county:"Goodhue",congressionalDistrict:"District 2",lat:44.5633,lng:-92.5327,nrhpListed:true,nrhpYear:1990,propertyType:"Religious",notes:"",projects:[{id:"p-22-1a",name:"Construction Documents for Preservation",type:"Historic structure report",status:"Completed",dateFunded:"2022-01-01",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2022",grantAmount:26300,grantee:"The Artist Sanctuary",description:"Prepare construction documents for the preservation of the Swedish Evangelical Lutheran Mission Church.",team:[]}]},
+{id:"s-22-2",name:"Noerenberg Estate Barn",address:"2840 North Shore Dr, Wayzata, MN 55391",city:"Wayzata",county:"Hennepin",congressionalDistrict:"District 3",lat:44.9849,lng:-93.5382,nrhpListed:true,nrhpYear:1975,propertyType:"Agricultural",notes:"Historic estate on Lake Minnetonka operated by Three Rivers Park District.",projects:[{id:"p-22-2a",name:"Foundation Repair",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2022-01-01",dateCompleted:"2023-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2022",grantAmount:116010,grantee:"Three Rivers Park District",description:"Hire qualified professionals to repair the foundation on Noerenberg Estate Barn.",team:[]}]},
+{id:"s-22-3",name:"Tower Fire Hall",address:"315 Main St, Tower, MN 55790",city:"Tower",county:"St. Louis",congressionalDistrict:"District 8",lat:47.8044,lng:-92.2874,nrhpListed:true,nrhpYear:2005,propertyType:"Government / Civic",notes:"Historic fire hall in the Iron Range community of Tower.",projects:[{id:"p-22-3a",name:"Exterior Masonry and Feature Repair (Phase 1)",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2022-01-01",dateCompleted:"2023-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2022",grantAmount:285618,grantee:"Tower-Soudan Historical Society",description:"Repair exterior masonry and other features on the Tower Fire Hall.",team:[]}]},
+{id:"s-22-4",name:"Bridge L3275 (Steel Truss Bridge)",address:"Northfield Township, Rice County, MN",city:"Northfield",county:"Rice",congressionalDistrict:"District 2",lat:44.4167,lng:-93.2167,nrhpListed:true,nrhpYear:2008,propertyType:"Bridge / Infrastructure",notes:"19th-century steel truss bridge in Waterford Township.",projects:[{id:"p-22-4a",name:"Bridge Repair",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2022-01-01",dateCompleted:"2023-12-31",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2022",grantAmount:244383,grantee:"Waterford Township",description:"Repair Bridge L3275.",team:[]}]},
+{id:"s-22-5",name:"Historic Canby Theatre",address:"118 Oscar Ave N, Canby, MN 56220",city:"Canby",county:"Yellow Medicine",congressionalDistrict:"District 7",lat:44.7072,lng:-96.2716,nrhpListed:true,nrhpYear:2000,propertyType:"Commercial",notes:"",projects:[{id:"p-22-5a",name:"Construction Documents for Preservation",type:"Historic structure report",status:"Completed",dateFunded:"2022-01-01",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Small Grant FY2022",grantAmount:9800,grantee:"City of Canby",description:"Prepare construction documents for the preservation of the Historic Canby Theatre.",team:[]}]},
+{id:"s-22-6",name:"Cottonwood County Courthouse",address:"900 3rd Ave, Windom, MN 56101",city:"Windom",county:"Cottonwood",congressionalDistrict:"District 1",lat:43.8661,lng:-95.1163,nrhpListed:true,nrhpYear:1980,propertyType:"Government / Civic",notes:"",projects:[{id:"p-22-6a",name:"Conditions Assessment",type:"Conditions assessment",status:"Completed",dateFunded:"2022-01-01",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Small Grant FY2022",grantAmount:10000,grantee:"Cottonwood County",description:"Conduct a condition assessment of the Cottonwood County Courthouse.",team:[]}]},
+{id:"s-22-7",name:"Minnesota Boat Club",address:"Raspberry Island, St. Paul, MN 55102",city:"Saint Paul",county:"Ramsey",congressionalDistrict:"District 4",lat:44.9442,lng:-93.0975,nrhpListed:true,nrhpYear:1980,propertyType:"Other",notes:"1910 boathouse on Raspberry Island on the Mississippi River.",projects:[{id:"p-22-7a",name:"Construction Documents for Preservation",type:"Historic structure report",status:"Completed",dateFunded:"2023-01-01",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Small Grant FY2023",grantAmount:10000,grantee:"Minnesota Boat Club",description:"Prepare construction documents for the preservation of the 1910 Minnesota Boat Club.",team:[]}]},
+{id:"s-22-8",name:"Jasper School",address:"Jasper, MN 56144",city:"Jasper",county:"Rock",congressionalDistrict:"District 1",lat:43.8497,lng:-96.3991,nrhpListed:true,nrhpYear:2000,propertyType:"Government / Civic",notes:"1939 school building listed on the National Register.",projects:[{id:"p-22-8a",name:"Roof Construction Documents",type:"Historic structure report",status:"Completed",dateFunded:"2023-01-01",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Small Grant FY2023",grantAmount:10000,grantee:"Reclaim Community",description:"Prepare construction documents for preservation of the roof of the 1939 Jasper School.",team:[]}]},
+{id:"s-24-1",name:"Tower View Estate",address:"1837 Tower View Dr, Red Wing, MN 55066",city:"Red Wing",county:"Goodhue",congressionalDistrict:"District 2",lat:44.5530,lng:-92.5540,nrhpListed:true,nrhpYear:1996,propertyType:"Residential",notes:"Historic estate of the Anderson family; includes several significant buildings.",projects:[{id:"p-24-1a",name:"Building Repairs - Phase 1",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2025-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:165000,grantee:"The Anderson Center for Interdisciplinary Studies",description:"Repair several buildings on the Tower View Estate.",team:[]},{id:"p-24-1b",name:"Water Intrusion Correction & Interior Preservation",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:125000,grantee:"The Anderson Center for Interdisciplinary Studies",description:"Correct water intrusion and preserve interior finishes of the Georgian Revival Residence at Tower View.",team:[]}]},
+{id:"s-24-2",name:"Basilica of Saint Mary",address:"88 17th St N, Minneapolis, MN 55403",city:"Minneapolis",county:"Hennepin",congressionalDistrict:"District 5",lat:44.9734,lng:-93.2883,nrhpListed:true,nrhpYear:1975,propertyType:"Religious",notes:"First basilica established in the United States, completed in 1914.",projects:[{id:"p-24-2a",name:"Structural Assessment",type:"Conditions assessment",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2024-12-31",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:149980,grantee:"The Basilica Landmark",description:"Prepare a structural assessment for the preservation of the Basilica of Saint Mary.",team:[]}]},
+{id:"s-24-3",name:"Anthony Caponi Home",address:"1220 Diffley Rd, Eagan, MN 55123",city:"Eagan",county:"Dakota",congressionalDistrict:"District 2",lat:44.8065,lng:-93.1568,nrhpListed:true,nrhpYear:2010,propertyType:"Residential",notes:"Home of sculptor Anthony Caponi; part of Caponi Art Park.",projects:[{id:"p-24-3a",name:"Conditions Assessment",type:"Conditions assessment",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2024-12-31",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:12660,grantee:"Caponi Art Park",description:"Conduct a condition assessment of the Anthony Caponi Home.",team:[]},{id:"p-24-3b",name:"Sculpture Conservation",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:12710,grantee:"Caponi Art Park",description:"Restore a significant sculpture in the museum's collections.",team:[]}]},
+{id:"s-24-4",name:"Cathedral of Our Merciful Saviour",address:"515 2nd Ave NW, Faribault, MN 55021",city:"Faribault",county:"Rice",congressionalDistrict:"District 2",lat:44.2988,lng:-93.2719,nrhpListed:true,nrhpYear:1976,propertyType:"Religious",notes:"Episcopal cathedral in Faribault, a center of 19th-century Episcopal education in Minnesota.",projects:[{id:"p-24-4a",name:"Structural Repair",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2025-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:165382,grantee:"Cathedral of Our Merciful Saviour",description:"Repair the Cathedral of Our Merciful Saviour.",team:[]}]},
+{id:"s-24-5",name:"Christ Lutheran Church on Capitol Hill",address:"105 University Ave W, St. Paul, MN 55103",city:"Saint Paul",county:"Ramsey",congressionalDistrict:"District 4",lat:44.9539,lng:-93.1030,nrhpListed:true,nrhpYear:1986,propertyType:"Religious",notes:"Prominent Lutheran church near the Minnesota State Capitol.",projects:[{id:"p-24-5a",name:"Exterior Repair",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2025-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:211518,grantee:"Christ Lutheran Church on Capitol Hill",description:"Repair Christ Lutheran Church on Capitol Hill.",team:[]}]},
+{id:"s-24-6",name:"Browns Valley Carnegie Public Library",address:"Browns Valley, MN 56219",city:"Browns Valley",county:"Traverse",congressionalDistrict:"District 7",lat:45.5958,lng:-96.8347,nrhpListed:true,nrhpYear:2005,propertyType:"Government / Civic",notes:"Carnegie library in the western Minnesota town of Browns Valley.",projects:[{id:"p-24-6a",name:"Structural Repair",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2025-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:259681,grantee:"City of Browns Valley",description:"Repair the Browns Valley Carnegie Public Library.",team:[]}]},
+{id:"s-24-7",name:"Gust Akerlund Photography Studio",address:"Cokato, MN 55321",city:"Cokato",county:"Wright",congressionalDistrict:"District 6",lat:45.0727,lng:-94.1877,nrhpListed:true,nrhpYear:1997,propertyType:"Commercial",notes:"Early 20th-century photography studio of Swedish immigrant Gust Akerlund.",projects:[{id:"p-24-7a",name:"Building Repair",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2025-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:117001,grantee:"City of Cokato",description:"Repair the Gust Akerlund Photography Studio.",team:[]}]},
+{id:"s-24-8",name:"Delano Village Hall",address:"Delano, MN 55328",city:"Delano",county:"Wright",congressionalDistrict:"District 6",lat:45.0413,lng:-93.7891,nrhpListed:true,nrhpYear:2000,propertyType:"Government / Civic",notes:"Historic village hall brought into ADA compliance.",projects:[{id:"p-24-8a",name:"ADA Compliance Upgrades",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2025-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:282800,grantee:"City of Delano",description:"Bring the Delano Village Hall into ADA compliance.",team:[]}]},
+{id:"s-24-9",name:"Sandstone Public School Building",address:"Sandstone, MN 55072",city:"Sandstone",county:"Pine",congressionalDistrict:"District 8",lat:46.1375,lng:-92.8693,nrhpListed:true,nrhpYear:2005,propertyType:"Government / Civic",notes:"Historic school building in the sandstone quarrying town of Sandstone.",projects:[{id:"p-24-9a",name:"Structural Repair",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2025-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:398022,grantee:"City of Sandstone",description:"Repair the Sandstone Public School Building.",team:[]}]},
+{id:"s-24-10",name:"Tracy Municipal Building and Armory",address:"Tracy, MN 56175",city:"Tracy",county:"Lyon",congressionalDistrict:"District 7",lat:44.2355,lng:-95.6197,nrhpListed:true,nrhpYear:2010,propertyType:"Government / Civic",notes:"Combined municipal building and National Guard armory.",projects:[{id:"p-24-10a",name:"Conditions Assessment",type:"Conditions assessment",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2024-12-31",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:16600,grantee:"City of Tracy",description:"Conduct a condition assessment of Tracy Municipal Building and Armory.",team:[]}]},
+{id:"s-24-11",name:"Danebod Folk School",address:"Tyler, MN 56178",city:"Tyler",county:"Lincoln",congressionalDistrict:"District 7",lat:44.2719,lng:-96.1338,nrhpListed:true,nrhpYear:1980,propertyType:"Government / Civic",notes:"Danish-American folk school and cultural center in southwestern Minnesota.",projects:[{id:"p-24-11a",name:"Engineering & Construction Documents",type:"Historic structure report",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2024-12-31",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:176900,grantee:"Danebod Lutheran Church",description:"Prepare engineering and construction documents for the preservation of the Danebod Folk School.",team:[]}]},
+{id:"s-24-12",name:"Duluth Masonic Center",address:"4 W 2nd St, Duluth, MN 55802",city:"Duluth",county:"St. Louis",congressionalDistrict:"District 8",lat:46.7871,lng:-92.0994,nrhpListed:true,nrhpYear:1990,propertyType:"Commercial",notes:"Grand Masonic temple in downtown Duluth.",projects:[{id:"p-24-12a",name:"Structural Repair",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2025-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:272470,grantee:"Minnesota Masonic Historic Buildings",description:"Repair the Duluth Masonic Center.",team:[]}]},
+{id:"s-24-13",name:"Steamboat Minnehaha",address:"Lake Minnetonka, Excelsior, MN 55331",city:"Excelsior",county:"Hennepin",congressionalDistrict:"District 3",lat:44.9080,lng:-93.5663,nrhpListed:true,nrhpYear:1989,propertyType:"Other",notes:"Historic steam-powered excursion boat on Lake Minnetonka.",projects:[{id:"p-24-13a",name:"Vessel Repair",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2025-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:104669,grantee:"The Museum of Lake Minnetonka",description:"Repair the historic boat Minnehaha.",team:[]}]},
+{id:"s-24-14",name:"Scriver Block",address:"Northfield, MN 55057",city:"Northfield",county:"Rice",congressionalDistrict:"District 2",lat:44.4584,lng:-93.1619,nrhpListed:true,nrhpYear:1980,propertyType:"Commercial",notes:"19th-century commercial block in downtown Northfield.",projects:[{id:"p-24-14a",name:"Architectural Drawings for Preservation",type:"Historic structure report",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2024-12-31",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:52000,grantee:"Northfield Historical Society",description:"Develop architectural drawings for the preservation of the Scriver Block.",team:[]}]},
+{id:"s-24-15",name:"Southern Minnesota Depot (Rushford)",address:"Rushford, MN 55971",city:"Rushford",county:"Fillmore",congressionalDistrict:"District 1",lat:43.8094,lng:-91.7552,nrhpListed:true,nrhpYear:2000,propertyType:"Bridge / Infrastructure",notes:"Historic railroad depot in the Root River Valley.",projects:[{id:"p-24-15a",name:"Structural Repair",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2025-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:254953,grantee:"Rushford Area Historical Society",description:"Repair Southern Minnesota Depot.",team:[]}]},
+{id:"s-24-16",name:"St. Clement's Episcopal Church",address:"901 Portland Ave, St. Paul, MN 55104",city:"Saint Paul",county:"Ramsey",congressionalDistrict:"District 4",lat:44.9547,lng:-93.1287,nrhpListed:true,nrhpYear:1986,propertyType:"Religious",notes:"Victorian-era Episcopal church in the Cathedral Hill neighborhood.",projects:[{id:"p-24-16a",name:"Structural Repair",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2025-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:250000,grantee:"St. Clement's Episcopal Church",description:"Repair St. Clement's Episcopal Church.",team:[]}]},
+{id:"s-24-17",name:"Todd County Courthouse",address:"221 1st Ave S, Long Prairie, MN 56347",city:"Long Prairie",county:"Todd",congressionalDistrict:"District 6",lat:45.9752,lng:-94.8730,nrhpListed:true,nrhpYear:1986,propertyType:"Government / Civic",notes:"Historic county courthouse in Long Prairie.",projects:[{id:"p-24-17a",name:"Structural Repair",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2025-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:395000,grantee:"Todd County",description:"Repair the Todd County Courthouse.",team:[]}]},
+{id:"s-24-18",name:"Tower Fire Hall (Phase 2)",address:"315 Main St, Tower, MN 55790",city:"Tower",county:"St. Louis",congressionalDistrict:"District 8",lat:47.8044,lng:-92.2874,nrhpListed:true,nrhpYear:2005,propertyType:"Government / Civic",notes:"Historic fire hall in the Iron Range community of Tower. Phase 2 grant.",projects:[{id:"p-24-18a",name:"Repair and Improvement (Phase 2)",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2025-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:398250,grantee:"Tower-Soudan Historical Society",description:"Repair and improve the Tower Fire Hall.",team:[]}]},
+{id:"s-24-19",name:"C.E. Williams House",address:"Mora, MN 55051",city:"Mora",county:"Kanabec",congressionalDistrict:"District 8",lat:45.8769,lng:-93.2963,nrhpListed:true,nrhpYear:2010,propertyType:"Residential",notes:"Early 20th-century residence of community leader C.E. Williams.",projects:[{id:"p-24-19a",name:"Research Phase",type:"Historic structure report",status:"Completed",dateFunded:"2023-01-01",dateCompleted:"2023-12-31",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Small Grant FY2023",grantAmount:1900,grantee:"True Directions, Inc.",description:"Research the history of the 1902 C.E. Williams House.",team:[]},{id:"p-24-19b",name:"Rehabilitation",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2025-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:213143,grantee:"True Directions, Inc.",description:"Repair C.E. Williams House.",team:[]}]},
+{id:"s-24-20",name:"C.P. Noyes Cottage",address:"White Bear Lake, MN 55110",city:"White Bear Lake",county:"Ramsey",congressionalDistrict:"District 4",lat:45.0833,lng:-93.0106,nrhpListed:true,nrhpYear:2000,propertyType:"Residential",notes:"Victorian-era summer cottage on White Bear Lake.",projects:[{id:"p-24-20a",name:"Historic Structure Report",type:"Historic structure report",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2024-12-31",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:45870,grantee:"White Bear Lake Area Historical Society",description:"Develop a Historic Structure Report for C.P. Noyes Cottage.",team:[]}]},
+{id:"s-24-21",name:"1926 Harrop Tunnel Kiln",address:"Red Wing, MN 55066",city:"Red Wing",county:"Goodhue",congressionalDistrict:"District 2",lat:44.5633,lng:-92.5327,nrhpListed:true,nrhpYear:1990,propertyType:"Industrial",notes:"Industrial tunnel kiln associated with the Red Wing stoneware industry.",projects:[{id:"p-24-21a",name:"Structural Assessment",type:"Conditions assessment",status:"Completed",dateFunded:"2024-01-01",dateCompleted:"2024-12-31",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Small Grant FY2024",grantAmount:10000,grantee:"Red Wing Collectors Society Foundation",description:"Conduct a structural assessment of the 1926 Harrop tunnel kiln.",team:[]}]},
+{id:"s-25-1",name:"Tinnes-Baker House",address:"Bird Island, MN 55310",city:"Bird Island",county:"Renville",congressionalDistrict:"District 7",lat:44.7686,lng:-94.8966,nrhpListed:true,nrhpYear:2010,propertyType:"Residential",notes:"Historic residence in the small rural community of Bird Island.",projects:[{id:"p-25-1a",name:"Structural Restoration",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:137447,grantee:"Bird Island Cultural Centre",description:"Repair infrastructure and restore interior and exterior structural elements of the Tinnes-Baker House.",team:[]}]},
+{id:"s-25-2",name:"New Ulm Post Office - Brown County Museum",address:"27 N Broadway, New Ulm, MN 56073",city:"New Ulm",county:"Brown",congressionalDistrict:"District 1",lat:44.3127,lng:-94.4607,nrhpListed:true,nrhpYear:1985,propertyType:"Government / Civic",notes:"Former federal post office now serves as the Brown County Museum.",projects:[{id:"p-25-2a",name:"Original Window Restoration",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:269088,grantee:"Brown County",description:"Restore the original windows of the New Ulm Post Office - Brown County Museum.",team:[]}]},
+{id:"s-25-3",name:"First National Bank of Adams",address:"Adams, MN 55909",city:"Adams",county:"Mower",congressionalDistrict:"District 1",lat:43.8028,lng:-92.7191,nrhpListed:true,nrhpYear:2005,propertyType:"Commercial",notes:"Historic small-town bank building.",projects:[{id:"p-25-3a",name:"Roof Replacement and Masonry Tuck-pointing",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:212204,grantee:"City of Adams",description:"Replace the roof and tuck-point the masonry of the First National Bank of Adams.",team:[]}]},
+{id:"s-25-4",name:"Hackensack Conservation Building",address:"Hackensack, MN 56452",city:"Hackensack",county:"Cass",congressionalDistrict:"District 7",lat:46.9291,lng:-94.5183,nrhpListed:true,nrhpYear:2010,propertyType:"Government / Civic",notes:"Historic conservation building requiring stabilization.",projects:[{id:"p-25-4a",name:"Stabilization Work",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:305952,grantee:"City of Hackensack",description:"Do stabilization work on the Hackensack Conservation Building.",team:[]}]},
+{id:"s-25-5",name:"D&IR Railroad Passenger Station (Tower)",address:"Tower, MN 55790",city:"Tower",county:"St. Louis",congressionalDistrict:"District 8",lat:47.8044,lng:-92.2874,nrhpListed:true,nrhpYear:2005,propertyType:"Bridge / Infrastructure",notes:"Historic Duluth & Iron Range Railroad passenger station in Tower.",projects:[{id:"p-25-5a",name:"Assessment and Design Development Documents",type:"Historic structure report",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:42170,grantee:"City of Tower",description:"Create assessment and design development documents for the D&IR Railroad Passenger Station.",team:[]}]},
+{id:"s-25-6",name:"Ed's Museum",address:"Wykoff, MN 55990",city:"Wykoff",county:"Fillmore",congressionalDistrict:"District 1",lat:43.7041,lng:-92.2674,nrhpListed:true,nrhpYear:2000,propertyType:"Commercial",notes:"Unique folk art museum and historic commercial building in Wykoff.",projects:[{id:"p-25-6a",name:"Structural Stabilization and Window Restoration",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:44000,grantee:"City of Wykoff",description:"Stabilize the structure and restore windows in Ed's Museum.",team:[]}]},
+{id:"s-25-7",name:"Wasioja School",address:"Wasioja, MN 55955",city:"Mantorville",county:"Dodge",congressionalDistrict:"District 1",lat:44.0736,lng:-92.7561,nrhpListed:true,nrhpYear:2000,propertyType:"Government / Civic",notes:"1860 school building in the historic village of Wasioja.",projects:[{id:"p-25-7a",name:"Roof, Mortar and Window Repair",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:183410,grantee:"Dodge County Historical Society",description:"Repair roof, mortar, and window features at the 1860 Wasioja School.",team:[]}]},
+{id:"s-25-8",name:"Ernest C. Oberholtzer Rainy Lake Islands Historic District",address:"Rainy Lake, MN 56671",city:"International Falls",county:"Koochiching",congressionalDistrict:"District 8",lat:48.5350,lng:-93.3590,nrhpListed:true,nrhpYear:2000,propertyType:"Landscape / Park",notes:"Archipelago of islands on Rainy Lake, home of conservationist Ernest C. Oberholtzer.",projects:[{id:"p-25-8a",name:"Historic Structures & Cultural Landscape Report",type:"Historic structure report",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:178390,grantee:"Ernest C. Oberholtzer Foundation",description:"Create an Historic Structures Report and Cultural Landscape Report for the Oberholtzer Rainy Lake Islands Historic District.",team:[]}]},
+{id:"s-25-9",name:"First Congregational Church of Minnesota UCC",address:"500 Washington Ave SE, Minneapolis, MN 55414",city:"Minneapolis",county:"Hennepin",congressionalDistrict:"District 5",lat:44.9790,lng:-93.2424,nrhpListed:true,nrhpYear:1985,propertyType:"Religious",notes:"Historic congregation with a nationally significant stained glass window collection.",projects:[{id:"p-25-9a",name:"Decker Memorial Window Rehabilitation",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:96000,grantee:"First Congregational Church of Minnesota - UCC",description:"Rehabilitate the Decker Memorial window.",team:[]}]},
+{id:"s-25-10",name:"Christ Church Lutheran",address:"3244 34th Ave S, Minneapolis, MN 55406",city:"Minneapolis",county:"Hennepin",congressionalDistrict:"District 5",lat:44.9260,lng:-93.2448,nrhpListed:true,nrhpYear:1977,propertyType:"Religious",notes:"Nationally significant Eliel Saarinen-designed Lutheran church.",projects:[{id:"p-25-10a",name:"Historic Structure Report Update",type:"Historic structure report",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:92000,grantee:"Friends of Christ Church Lutheran",description:"Update the 2012 Historic Structure Report for Christ Church Lutheran.",team:[]}]},
+{id:"s-25-11",name:"Weyerhaeuser / Musser Houses and Farm Complex",address:"Little Falls, MN 56345",city:"Little Falls",county:"Morrison",congressionalDistrict:"District 6",lat:45.9769,lng:-94.3666,nrhpListed:true,nrhpYear:1980,propertyType:"Residential",notes:"Estate of lumber baron Charles A. Weyerhaeuser; now Linden Hill historic site.",projects:[{id:"p-25-11a",name:"Exterior Barn, Carriage House & Greenhouse Repair",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:272500,grantee:"Friends of Linden Hill, Inc.",description:"Repair or replace siding and flashing on the exterior Barn, Carriage House and Greenhouse Link.",team:[]}]},
+{id:"s-25-12",name:"CM St.P&P Railroad Depot (Fulda)",address:"Fulda, MN 56131",city:"Fulda",county:"Murray",congressionalDistrict:"District 1",lat:43.8741,lng:-95.5988,nrhpListed:true,nrhpYear:1999,propertyType:"Bridge / Infrastructure",notes:"1880 railroad depot in the southwestern Minnesota town of Fulda.",projects:[{id:"p-25-12a",name:"Foundation, Regrading and ADA Ramp",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:170000,grantee:"Fulda Heritage Society",description:"Repair foundation, regrade site, and install ADA ramp at the 1880 railroad depot.",team:[]}]},
+{id:"s-25-13",name:"George W. Gardner House",address:"St. Paul, MN 55103",city:"Saint Paul",county:"Ramsey",congressionalDistrict:"District 4",lat:44.9539,lng:-93.1115,nrhpListed:true,nrhpYear:1980,propertyType:"Residential",notes:"Victorian residence now home to the Germanic-American Institute.",projects:[{id:"p-25-13a",name:"Accessible Entrance Creation",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:235000,grantee:"Germanic-American Institute",description:"Create an accessible entrance for the George W. Gardner House.",team:[]}]},
+{id:"s-25-14",name:"Poorbaugh Block",address:"Jasper, MN 56144",city:"Jasper",county:"Rock",congressionalDistrict:"District 1",lat:43.8497,lng:-96.3991,nrhpListed:true,nrhpYear:2010,propertyType:"Commercial",notes:"Historic commercial block in the quarrying town of Jasper.",projects:[{id:"p-25-14a",name:"Construction Documents for Rehabilitation",type:"Historic structure report",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:49650,grantee:"Jasper Area Historical Society",description:"Design construction documents for rehabilitation of the Poorbaugh Block.",team:[]}]},
+{id:"s-25-15",name:"Albert & Jennie Sperry House",address:"Willmar, MN 56201",city:"Willmar",county:"Kandiyohi",congressionalDistrict:"District 7",lat:45.1219,lng:-95.0453,nrhpListed:true,nrhpYear:2000,propertyType:"Residential",notes:"Victorian-era residence in Willmar.",projects:[{id:"p-25-15a",name:"Wood Features and Well Preservation",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:115076,grantee:"Kandiyohi County Historical Society",description:"Repair wood features and address degraded building additions and area wells.",team:[]}]},
+{id:"s-25-16",name:"D&IR Company Depot (Two Harbors)",address:"520 South Ave, Two Harbors, MN 55616",city:"Two Harbors",county:"Lake",congressionalDistrict:"District 8",lat:47.0213,lng:-91.6746,nrhpListed:true,nrhpYear:2000,propertyType:"Bridge / Infrastructure",notes:"Historic railroad depot on the North Shore of Lake Superior.",projects:[{id:"p-25-16a",name:"Roof Replacement and Chimney Stabilization",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:155955,grantee:"Lake County Historical Society",description:"Replace the roof and stabilize the chimney of the D&IR Company Depot.",team:[]}]},
+{id:"s-25-17",name:"Congdon / Glensheen Estate",address:"3300 London Rd, Duluth, MN 55804",city:"Duluth",county:"St. Louis",congressionalDistrict:"District 8",lat:46.8197,lng:-92.0403,nrhpListed:true,nrhpYear:1991,propertyType:"Residential",notes:"Magnificent 39-room mansion on the shores of Lake Superior, now a museum.",projects:[{id:"p-25-17a",name:"Exterior Masonry Preservation",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:185000,grantee:"Regents of the University of Minnesota (Glensheen)",description:"Preserve exterior masonry at the Congdon Estate (Glensheen).",team:[]}]},
+{id:"s-25-18",name:"Appleton City Hall",address:"Appleton, MN 56208",city:"Appleton",county:"Swift",congressionalDistrict:"District 7",lat:45.1975,lng:-96.0115,nrhpListed:true,nrhpYear:2005,propertyType:"Government / Civic",notes:"Historic city hall in the western Minnesota town of Appleton.",projects:[{id:"p-25-18a",name:"Masonry, Roof and Foundation Repair",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:372552,grantee:"Preserve Appleton's Heritage Inc.",description:"Repair masonry, roof and foundation of the Appleton City Hall.",team:[]}]},
+{id:"s-25-19",name:"Pickwick Mill",address:"Pickwick, MN 55969",city:"Winona",county:"Winona",congressionalDistrict:"District 1",lat:43.9488,lng:-91.5071,nrhpListed:true,nrhpYear:1971,propertyType:"Industrial",notes:"1858 grist mill on Pickwick Creek; one of the best-preserved historic mills in Minnesota.",projects:[{id:"p-25-19a",name:"Window Restoration",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:95120,grantee:"Pickwick Mill Inc.",description:"Restore 34 windows on the exterior of the Pickwick Mill.",team:[]}]},
+{id:"s-25-20",name:"St. George Serbian Orthodox Church",address:"1216 N 4th Ave W, Duluth, MN 55806",city:"Duluth",county:"St. Louis",congressionalDistrict:"District 8",lat:46.7939,lng:-92.1088,nrhpListed:true,nrhpYear:2005,propertyType:"Religious",notes:"Early 20th-century Serbian Orthodox church in Duluth's West End neighborhood.",projects:[{id:"p-25-20a",name:"Roof, Tower and Masonry Construction Documents",type:"Historic structure report",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:53880,grantee:"St. George Serbian Orthodox Church",description:"Produce construction documents for roof, tower, and masonry restoration.",team:[]}]},
+{id:"s-25-21",name:"Woman's Club of Minneapolis",address:"410 Oak Grove St, Minneapolis, MN 55403",city:"Minneapolis",county:"Hennepin",congressionalDistrict:"District 5",lat:44.9690,lng:-93.2836,nrhpListed:true,nrhpYear:1989,propertyType:"Commercial",notes:"Prominent women's club building in the Lowry Hill neighborhood.",projects:[{id:"p-25-21a",name:"Passenger Elevator Repair and Modernization",type:"Architectural rehabilitation",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:195000,grantee:"The Woman's Club of Minneapolis",description:"Repair and modernize a passenger elevator.",team:[]}]},
+{id:"s-25-22",name:"Buena Vista Archaeological District",address:"Turtle Lake Township, MN 56601",city:"Bemidji",county:"Beltrami",congressionalDistrict:"District 7",lat:47.4736,lng:-94.8801,nrhpListed:true,nrhpYear:1980,propertyType:"Archaeological Site",notes:"Multi-component archaeological site in northern Minnesota.",projects:[{id:"p-25-22a",name:"Archaeological Survey",type:"Archaeological survey",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:60500,grantee:"Turtle Lake Township",description:"Carry out an archaeological survey of the Buena Vista Archaeological District.",team:[]}]},
+{id:"s-25-23",name:"Kasson Public School (1918)",address:"Kasson, MN 55944",city:"Kasson",county:"Dodge",congressionalDistrict:"District 1",lat:44.0338,lng:-92.7523,nrhpListed:true,nrhpYear:2005,propertyType:"Government / Civic",notes:"1918 public school building in Kasson.",projects:[{id:"p-25-23a",name:"Exterior Repair",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2024-01-19",dateCompleted:"2025-06-30",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2024",grantAmount:87588,grantee:"Kasson Alliance for Restoration Inc",description:"Repair the 1918 Kasson Public School.",team:[]}]},
+{id:"s-25-24",name:"Historic Andrew Peterson Farmstead",address:"Waconia, MN 55387",city:"Waconia",county:"Carver",congressionalDistrict:"District 2",lat:44.8519,lng:-93.7900,nrhpListed:true,nrhpYear:2000,propertyType:"Agricultural",notes:"Farmstead of Swedish immigrant Andrew Peterson, who inspired author Vilhelm Moberg.",projects:[{id:"p-25-24a",name:"Cultural Landscape Report",type:"Historic structure report",status:"Active",dateFunded:"2024-11-14",dateCompleted:"",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MNHS Legacy Large Grant FY2025",grantAmount:80236,grantee:"Carver County Historical Society",description:"Produce a Cultural Landscape Report of the Historic Andrew Peterson Farmstead.",team:[]}]},
+{id:"site-1",name:"Landmark Center",address:"75 W 5th St, St. Paul, MN 55102",city:"Saint Paul",county:"Ramsey",congressionalDistrict:"District 4",lat:44.9439,lng:-93.0932,nrhpListed:true,nrhpYear:1972,propertyType:"Government / Civic",notes:"Former federal courthouse and post office, now a cultural center.",projects:[{id:"proj-1",name:"Exterior Masonry Rehabilitation",type:"Architectural rehabilitation",status:"Completed",dateFunded:"2018-03-15",dateCompleted:"2019-11-01",fundingSource:"State grants (MN SHPO, Legacy funds)",grantProgram:"MN SHPO CLG Grant",grantAmount:85000,grantee:"City of Saint Paul",description:"Repointing and stone repair of the north and east facades.",team:[{firm:"MacDonald & Mack Architects",role:"Architect",contact:"info@macdonaldmack.com"},{firm:"Wiss, Janney, Elstner Associates",role:"Structural Engineer",contact:""}]}]},
+{id:"site-2",name:"Duluth Aerial Lift Bridge",address:"Canal Park Dr, Duluth, MN 55802",city:"Duluth",county:"St. Louis",congressionalDistrict:"District 8",lat:46.7800,lng:-92.0930,nrhpListed:true,nrhpYear:1973,propertyType:"Bridge / Infrastructure",notes:"Iconic movable bridge at the entry to Duluth Harbor.",projects:[{id:"proj-2",name:"Historic Structure Report",type:"Historic structure report",status:"Completed",dateFunded:"2015-06-01",dateCompleted:"2016-08-30",fundingSource:"Federal grants (NPS, HUD, etc.)",grantProgram:"Historic Preservation Fund",grantAmount:42000,grantee:"MN Dept. of Transportation",description:"Comprehensive HSR documenting condition, significance, and recommended treatments.",team:[{firm:"Short Elliott Hendrickson (SEH)",role:"Historian",contact:"info@sehinc.com"}]}]},
+{"id":"s-21-1","name":"Coleraine City Hall","address":"100 Cole Ave, Coleraine, MN 55722","city":"Coleraine","county":"Itasca","congressionalDistrict":"District 8","lat":47.2874,"lng":-93.4566,"nrhpListed":true,"nrhpYear":1995,"propertyType":"Government / Civic","notes":"1910 city hall in the Iron Range community of Coleraine.","projects":[{"id":"p-21-1a","name":"Masonry & Roof Repairs","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2021-01-01","dateCompleted":"2022-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2021","grantAmount":122096,"grantee":"City of Coleraine","description":"Repair the roof and masonry on the 1910 Coleraine City Hall.","team":[]}]},
+{"id":"s-21-2","name":"Tower Fire Hall (Roof)","address":"315 Main St, Tower, MN 55790","city":"Tower","county":"St. Louis","congressionalDistrict":"District 8","lat":47.8044,"lng":-92.2874,"nrhpListed":true,"nrhpYear":2005,"propertyType":"Government / Civic","notes":"Historic fire hall; early roof work preceding later major grants.","projects":[{"id":"p-21-2a","name":"Roof Replacement","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2021-01-01","dateCompleted":"2022-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2021","grantAmount":10000,"grantee":"Tower-Soudan Historical Society","description":"Replace the roof on the 1895 Tower Fire Hall.","team":[]}]},
+{"id":"s-21-3","name":"Jim Scott Fish House","address":"Grand Marais, MN 55604","city":"Grand Marais","county":"Cook","congressionalDistrict":"District 8","lat":47.7489,"lng":-90.3331,"nrhpListed":true,"nrhpYear":2010,"propertyType":"Industrial","notes":"1907 historic fish house in Grand Marais, listed in the National Register.","projects":[{"id":"p-21-3a","name":"Historic Structure Report","type":"Historic structure report","status":"Completed","dateFunded":"2021-01-01","dateCompleted":"2022-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2021","grantAmount":22000,"grantee":"North House Folk School","description":"Develop a Historic Structure Report to help preserve the 1907 Jim Scott Fish House.","team":[]}]},
+{"id":"s-21-4","name":"Nary School (Phase 1)","address":"Helga Township, MN 56601","city":"Bemidji","county":"Hubbard","congressionalDistrict":"District 7","lat":47.2589,"lng":-94.9001,"nrhpListed":true,"nrhpYear":1990,"propertyType":"Government / Civic","notes":"Consolidated rural school in Hubbard County listed in the National Register.","projects":[{"id":"p-21-4a","name":"Window Repair and Replacement","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2021-01-01","dateCompleted":"2022-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2021","grantAmount":363945,"grantee":"Helga Township","description":"Repair and replace windows at Nary School (Consolidated School District No. 22).","team":[]},{"id":"p-21-4b","name":"Air Conditioning and Floor Remediation","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2024-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2023","grantAmount":76198,"grantee":"Helga Township","description":"Improve interior environment and floors at Nary School.","team":[]}]},
+{"id":"s-21-5","name":"Mahnomen City Hall","address":"Mahnomen, MN 56557","city":"Mahnomen","county":"Mahnomen","congressionalDistrict":"District 7","lat":47.3247,"lng":-95.9699,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Government / Civic","notes":"Historic city hall in Mahnomen County.","projects":[{"id":"p-21-5a","name":"ADA Main Entry Door Upgrade","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2021-01-01","dateCompleted":"2022-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2021","grantAmount":10000,"grantee":"City of Mahnomen","description":"Bring the front entry door of Mahnomen City Hall into ADA compliance.","team":[]}]},
+{"id":"s-21-6","name":"Probstfield Farm House","address":"Moorhead, MN 56560","city":"Moorhead","county":"Clay","congressionalDistrict":"District 7","lat":46.8878,"lng":-96.8235,"nrhpListed":true,"nrhpYear":1980,"propertyType":"Agricultural","notes":"Historic 1868 farmstead of R.M. Probstfield on the Red River.","projects":[{"id":"p-21-6a","name":"Exterior Construction Drawings","type":"Historic structure report","status":"Completed","dateFunded":"2021-01-01","dateCompleted":"2022-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2021","grantAmount":10000,"grantee":"Probstfield Farm Living History Foundation","description":"Develop exterior architectural drawings for preservation of the R.M. Probstfield House.","team":[]}]},
+{"id":"s-1920-1","name":"William A. Irvin Museum Ship","address":"350 Harbor Dr, Duluth, MN 55802","city":"Duluth","county":"St. Louis","congressionalDistrict":"District 8","lat":46.7828,"lng":-92.0985,"nrhpListed":true,"nrhpYear":1989,"propertyType":"Other","notes":"Historic ore freighter built in 1938 moored in Duluth Harbor as a museum ship.","projects":[{"id":"p-1920-1a","name":"Hull and Structural Repairs","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2020-01-01","dateCompleted":"2021-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2020","grantAmount":504000,"grantee":"Duluth Entertainment Convention Center","description":"Repair corroded rivets, fix electric mooring winches, and restore the historic vessel.","team":[]}]},
+{"id":"s-1920-2","name":"Glensheen / Congdon Estate (Phase 1)","address":"3300 London Rd, Duluth, MN 55804","city":"Duluth","county":"St. Louis","congressionalDistrict":"District 8","lat":46.8197,"lng":-92.0403,"nrhpListed":true,"nrhpYear":1991,"propertyType":"Residential","notes":"Magnificent 39-room mansion on Lake Superior; Phase 1 of exterior preservation.","projects":[{"id":"p-1920-2a","name":"Carriage House Exterior Preservation (Phase 1)","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2020-01-01","dateCompleted":"2021-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2020","grantAmount":250000,"grantee":"Regents of the University of Minnesota (Glensheen)","description":"Make exterior repairs to the Chester and Clara Congdon Estate (Glensheen) carriage house.","team":[]}]},
+{"id":"s-1920-3","name":"Barnesville Old City Hall Opera House","address":"Barnesville, MN 56514","city":"Barnesville","county":"Clay","congressionalDistrict":"District 7","lat":46.6538,"lng":-96.4175,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Government / Civic","notes":"Historic opera house space in the Old City Hall of Barnesville.","projects":[{"id":"p-1920-3a","name":"Architectural Plans and Specifications","type":"Historic structure report","status":"Completed","dateFunded":"2020-01-01","dateCompleted":"2021-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2020","grantAmount":30000,"grantee":"City of Barnesville","description":"Develop architectural drawings for the historic Barnesville City Hall.","team":[]}]},
+{"id":"s-1920-4","name":"Bovey Village Hall","address":"Bovey, MN 55709","city":"Bovey","county":"Itasca","congressionalDistrict":"District 8","lat":47.2951,"lng":-93.4189,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Government / Civic","notes":"Historic village hall in the Iron Range community of Bovey.","projects":[{"id":"p-1920-4a","name":"Conditions Assessment","type":"Conditions assessment","status":"Completed","dateFunded":"2020-01-01","dateCompleted":"2021-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2020","grantAmount":10000,"grantee":"City of Bovey","description":"Conduct a condition assessment of the Bovey Village Hall.","team":[]}]},
+{"id":"s-19-1","name":"Cathedral of the Immaculate Conception","address":"109 E Robert St, Crookston, MN 56716","city":"Crookston","county":"Polk","congressionalDistrict":"District 7","lat":47.7742,"lng":-96.6097,"nrhpListed":true,"nrhpYear":1990,"propertyType":"Religious","notes":"Historic Catholic cathedral in Crookston, listed in the National Register.","projects":[{"id":"p-19-1a","name":"Exterior Stabilization","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2019-01-01","dateCompleted":"2020-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2019","grantAmount":206608,"grantee":"Prairie Skyline Foundation Inc.","description":"Stabilize the Cathedral of the Immaculate Conception exterior.","team":[]}]},
+{"id":"s-19-2","name":"Norris CCC Camp","address":"Roosevelt, MN 56673","city":"Roosevelt","county":"Lake of the Woods","congressionalDistrict":"District 7","lat":48.8061,"lng":-95.1011,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Landscape / Park","notes":"Civilian Conservation Corps camp complex in Lake of the Woods County.","projects":[{"id":"p-19-2a","name":"Historic Structure Report","type":"Historic structure report","status":"Completed","dateFunded":"2019-01-01","dateCompleted":"2020-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2019","grantAmount":55000,"grantee":"Minnesota Department of Natural Resources","description":"Develop a Historic Structure Report to help preserve Norris Camp.","team":[]},{"id":"p-19-2b","name":"Priority 1 Construction Documents","type":"Historic structure report","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":51000,"grantee":"Minnesota Department of Natural Resources","description":"Prepare construction documents for the preservation of Norris CCC Camp.","team":[]}]},
+{"id":"s-19-3","name":"Hotel Sacred Heart","address":"Main Street, Sacred Heart, MN 56285","city":"Sacred Heart","county":"Renville","congressionalDistrict":"District 7","lat":44.7916,"lng":-95.3497,"nrhpListed":true,"nrhpYear":2016,"propertyType":"Commercial","notes":"1914 hotel in Sacred Heart; restored by the local historical society.","projects":[{"id":"p-19-3a","name":"Phase 1 Exterior Stabilization","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2019-01-01","dateCompleted":"2020-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2019","grantAmount":199150,"grantee":"Sacred Heart Area Historical Society","description":"Stabilize exterior of the Hotel Sacred Heart; repoint masonry, repair lintels, restore porch.","team":[]},{"id":"p-19-3b","name":"Phase 2 Construction","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":290700,"grantee":"Sacred Heart Area Historical Society","description":"Continue repair and construction work on the Hotel Sacred Heart.","team":[]}]},
+{"id":"s-19-4","name":"Ely Pioneer Mine Site","address":"Ely, MN 55731","city":"Ely","county":"St. Louis","congressionalDistrict":"District 8","lat":47.9027,"lng":-91.8671,"nrhpListed":true,"nrhpYear":1989,"propertyType":"Industrial","notes":"Historic iron mine site in Ely, Minnesota.","projects":[{"id":"p-19-4a","name":"Retaining Wall Construction Drawings","type":"Historic structure report","status":"Completed","dateFunded":"2019-01-01","dateCompleted":"2020-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2019","grantAmount":10000,"grantee":"City of Ely","description":"Develop architectural drawings for the retaining wall at the Ely Pioneer Mine site.","team":[]}]},
+{"id":"s-18-1","name":"Wasioja Civil War Recruiting Station","address":"Wasioja, MN 55955","city":"Mantorville","county":"Dodge","congressionalDistrict":"District 1","lat":44.0736,"lng":-92.7561,"nrhpListed":true,"nrhpYear":1975,"propertyType":"Government / Civic","notes":"Only remaining Civil War-era recruiting station in Minnesota; part of Wasioja Historic District.","projects":[{"id":"p-18-1a","name":"Roof and Exterior Restoration","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2018-01-01","dateCompleted":"2019-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2018","grantAmount":75000,"grantee":"Dodge County Historical Society","description":"Restore the exterior and roof of the Wasioja Civil War Recruiting Station.","team":[]}]},
+{"id":"s-18-2","name":"Hermann Monument","address":"Hermann Heights Park, New Ulm, MN 56073","city":"New Ulm","county":"Brown","congressionalDistrict":"District 1","lat":44.3054,"lng":-94.4628,"nrhpListed":true,"nrhpYear":1975,"propertyType":"Other","notes":"1897 monument to Germanic hero Hermann of the Cherusci; iconic New Ulm landmark.","projects":[{"id":"p-18-2a","name":"Monument Restoration","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2018-01-01","dateCompleted":"2019-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2018","grantAmount":60000,"grantee":"City of New Ulm","description":"Restore the Hermann Monument.","team":[]}]},
+{"id":"s-18-3","name":"Andrew Peterson Farm","address":"Waconia, MN 55387","city":"Waconia","county":"Carver","congressionalDistrict":"District 2","lat":44.8519,"lng":-93.79,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Agricultural","notes":"Farmstead of Swedish immigrant Andrew Peterson who inspired Vilhelm Moberg. State appropriations grant.","projects":[{"id":"p-18-3a","name":"Restoration (State Appropriation)","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2018-01-01","dateCompleted":"2020-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS State Appropriation Grant","grantAmount":160000,"grantee":"Carver County Historical Society","description":"Restore the historic Andrew Peterson farm in Waconia ($80,000/yr for 2 years).","team":[]}]},
+{"id":"s-18-4","name":"Fort Snelling Memorial Chapel","address":"Fort Snelling, St. Paul, MN 55111","city":"Saint Paul","county":"Hennepin","congressionalDistrict":"District 5","lat":44.8927,"lng":-93.1843,"nrhpListed":true,"nrhpYear":1960,"propertyType":"Religious","notes":"Historic memorial chapel at Fort Snelling State Park.","projects":[{"id":"p-18-4a","name":"Stained Glass Restoration","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2018-01-01","dateCompleted":"2019-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS State Appropriation Grant","grantAmount":100000,"grantee":"Fort Snelling Memorial Chapel Foundation","description":"Restore the stained glass in the historic Fort Snelling Memorial Chapel.","team":[]}]},
+{"id":"s-18-5","name":"Fairmont Opera House","address":"45 Downtown Plaza, Fairmont, MN 56031","city":"Fairmont","county":"Martin","congressionalDistrict":"District 1","lat":43.6514,"lng":-94.4613,"nrhpListed":true,"nrhpYear":1980,"propertyType":"Commercial","notes":"Historic opera house in downtown Fairmont.","projects":[{"id":"p-18-5a","name":"Renovation","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2018-01-01","dateCompleted":"2020-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS State Appropriation Grant","grantAmount":250000,"grantee":"Fairmont Opera House","description":"Restore and renovate the historic Fairmont Opera House.","team":[]}]},
+{"id":"s-18-6","name":"Miller Barn (Woodbury)","address":"Woodbury, MN 55125","city":"Woodbury","county":"Washington","congressionalDistrict":"District 4","lat":44.9239,"lng":-92.9594,"nrhpListed":false,"nrhpYear":"","propertyType":"Agricultural","notes":"Historic barn at the Miller Farm in Woodbury.","projects":[{"id":"p-18-6a","name":"Barn Restoration (State Appropriation)","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2018-01-01","dateCompleted":"2020-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS State Appropriation Grant","grantAmount":160000,"grantee":"City of Woodbury / Woodbury Barn Heritage Commission","description":"Restore the historic Miller Barn ($80,000/yr for 2 years).","team":[]}]},
+{"id":"s-18-7","name":"Litchfield Opera House","address":"118 Marshall Ave N, Litchfield, MN 55355","city":"Litchfield","county":"Meeker","congressionalDistrict":"District 7","lat":45.1261,"lng":-94.5264,"nrhpListed":true,"nrhpYear":1980,"propertyType":"Commercial","notes":"Historic opera house in downtown Litchfield; multiple rounds of Legacy support.","projects":[{"id":"p-18-7a","name":"Restoration (FY2018 Appropriation)","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2018-01-01","dateCompleted":"2020-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS State Appropriation Grant","grantAmount":50000,"grantee":"Litchfield Opera House","description":"Restore and renovate the historic Litchfield Opera House.","team":[]},{"id":"p-18-7b","name":"Restoration (FY2022 Appropriation)","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2024-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS State Appropriation Grant","grantAmount":100000,"grantee":"Litchfield Opera House","description":"Restore and renovate the historic Litchfield Opera House (second appropriation).","team":[]}]},
+{"id":"s-22-new-1","name":"Hubbard County Courthouse","address":"301 Court Ave, Park Rapids, MN 56470","city":"Park Rapids","county":"Hubbard","congressionalDistrict":"District 7","lat":46.9213,"lng":-95.0586,"nrhpListed":true,"nrhpYear":1990,"propertyType":"Government / Civic","notes":"Historic county courthouse in Park Rapids.","projects":[{"id":"p-22-n1a","name":"Roof Replacement","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":237329,"grantee":"Hubbard County","description":"Replace the roof on the Hubbard County Courthouse.","team":[]}]},
+{"id":"s-22-new-2","name":"Two Harbors Light Station","address":"1 Lighthouse Point, Two Harbors, MN 55616","city":"Two Harbors","county":"Lake","congressionalDistrict":"District 8","lat":47.0228,"lng":-91.6714,"nrhpListed":true,"nrhpYear":1985,"propertyType":"Other","notes":"Historic lighthouse and keeper's dwelling on Lake Superior.","projects":[{"id":"p-22-n2a","name":"Historic Structure Report","type":"Historic structure report","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":75000,"grantee":"Lake County Historical Society","description":"Develop a Historic Structure Report to help preserve Two Harbors Light Station.","team":[]}]},
+{"id":"s-22-new-3","name":"St. Louis County Jail (Historic)","address":"121 W Superior St, Duluth, MN 55802","city":"Duluth","county":"St. Louis","congressionalDistrict":"District 8","lat":46.7865,"lng":-92.1003,"nrhpListed":true,"nrhpYear":1985,"propertyType":"Government / Civic","notes":"Historic St. Louis County Jail in downtown Duluth.","projects":[{"id":"p-22-n3a","name":"Window Restoration","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":240000,"grantee":"City of Duluth","description":"Repair windows on the St. Louis County Jail.","team":[]}]},
+{"id":"s-22-new-4","name":"Phelps Mill","address":"County Rd 74, Underwood, MN 56586","city":"Underwood","county":"Otter Tail","congressionalDistrict":"District 7","lat":46.3472,"lng":-95.9994,"nrhpListed":true,"nrhpYear":1979,"propertyType":"Industrial","notes":"Historic 1889 flour mill near Underwood; centerpiece of Phelps Mill County Park.","projects":[{"id":"p-22-n4a","name":"Building Preservation","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":139860,"grantee":"Otter Tail County","description":"Repair building elements on Phelps Mill.","team":[]}]},
+{"id":"s-22-new-5","name":"Trinity Lutheran Church (Henning)","address":"Henning, MN 56551","city":"Henning","county":"Otter Tail","congressionalDistrict":"District 7","lat":46.3185,"lng":-95.4401,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Religious","notes":"Historic Lutheran church with notable bell tower and steeple in Henning.","projects":[{"id":"p-22-n5a","name":"Bell Tower and Steeple Repair","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":118769,"grantee":"City of Henning","description":"Repair roof elements on Trinity Lutheran Church.","team":[]}]},
+{"id":"s-22-new-6","name":"Brainerd Historic Water Tower","address":"Brainerd, MN 56401","city":"Brainerd","county":"Crow Wing","congressionalDistrict":"District 8","lat":46.358,"lng":-94.2008,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Other","notes":"Historic concrete water tower in Brainerd.","projects":[{"id":"p-22-n6a","name":"Preservation Repairs","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":162043,"grantee":"City of Brainerd","description":"Replace the roof and do additional restoration on the City of Brainerd Water Tower.","team":[]}]},
+{"id":"s-22-new-7","name":"New Ulm Post Office (South Attic)","address":"27 N Broadway, New Ulm, MN 56073","city":"New Ulm","county":"Brown","congressionalDistrict":"District 1","lat":44.3127,"lng":-94.4607,"nrhpListed":true,"nrhpYear":1985,"propertyType":"Government / Civic","notes":"Former federal post office; Phase 1 masonry and window work before later full restoration.","projects":[{"id":"p-22-n7a","name":"South Attic Masonry & Window Restoration","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":153736,"grantee":"Brown County","description":"Restore stone & masonry elements and windows on the New Ulm Post Office.","team":[]}]},
+{"id":"s-22-new-8","name":"Aitkin Northern Pacific Depot","address":"Aitkin, MN 56431","city":"Aitkin","county":"Aitkin","congressionalDistrict":"District 8","lat":46.5371,"lng":-93.7102,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Bridge / Infrastructure","notes":"Historic railroad depot in Aitkin.","projects":[{"id":"p-22-n8a","name":"Roof/Paver Construction Drawings","type":"Historic structure report","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":38000,"grantee":"Aitkin County Historical Society","description":"Prepare construction documents for preservation of the Northern Pacific Depot.","team":[]}]},
+{"id":"s-22-new-9","name":"Hibbing High School","address":"800 E 21st St, Hibbing, MN 55746","city":"Hibbing","county":"St. Louis","congressionalDistrict":"District 8","lat":47.4197,"lng":-92.9337,"nrhpListed":true,"nrhpYear":1985,"propertyType":"Government / Civic","notes":"Lavish high school built with Iron Range mining wealth; known for ornate interior.","projects":[{"id":"p-22-n9a","name":"Library Mural Restoration","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":43247,"grantee":"Independent School District #701","description":"Restore a 1913 mural in Hibbing High School library.","team":[]}]},
+{"id":"s-22-new-10","name":"State Bank of Clements","address":"Clements, MN 56224","city":"Clements","county":"Redwood","congressionalDistrict":"District 7","lat":44.3741,"lng":-95.045,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Commercial","notes":"Historic bank building in the small town of Clements.","projects":[{"id":"p-22-n10a","name":"Architectural Services / Construction Documents","type":"Historic structure report","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":40000,"grantee":"City of Clements","description":"Prepare construction documents for the preservation of the State Bank of Clements.","team":[]}]},
+{"id":"s-22-new-11","name":"Andrew J. Volstead House","address":"Granite Falls, MN 56241","city":"Granite Falls","county":"Yellow Medicine","congressionalDistrict":"District 7","lat":44.8133,"lng":-95.5445,"nrhpListed":true,"nrhpYear":1980,"propertyType":"Residential","notes":"Home of Congressman Andrew Volstead, author of the Prohibition Act.","projects":[{"id":"p-22-n11a","name":"Construction Documents Development","type":"Historic structure report","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":21000,"grantee":"City of Granite Falls","description":"Prepare construction documents for the preservation of the Andrew J. Volstead House.","team":[]}]},
+{"id":"s-22-new-12","name":"Madison City Hall and Opera House","address":"Madison, MN 56256","city":"Madison","county":"Lac qui Parle","congressionalDistrict":"District 7","lat":45.0083,"lng":-96.196,"nrhpListed":true,"nrhpYear":1985,"propertyType":"Government / Civic","notes":"Historic combined city hall and opera house in Madison, Minnesota.","projects":[{"id":"p-22-n12a","name":"Historic Tower Rehabilitation","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":120562,"grantee":"City of Madison","description":"Repair the roof and other elements on the City of Madison City Hall and Opera House.","team":[]},{"id":"p-22-n12b","name":"Window Rehabilitation","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2024-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2023","grantAmount":286000,"grantee":"City of Madison","description":"Rehabilitate windows on the City of Madison City Hall and Opera House.","team":[]}]},
+{"id":"s-22-new-13","name":"Appleton City Hall","address":"Appleton, MN 56208","city":"Appleton","county":"Swift","congressionalDistrict":"District 7","lat":45.1975,"lng":-96.0115,"nrhpListed":true,"nrhpYear":2005,"propertyType":"Government / Civic","notes":"Historic city hall in the western Minnesota town of Appleton; multiple project phases.","projects":[{"id":"p-22-n13a","name":"Phase 1 Exterior Envelope Construction Documents","type":"Historic structure report","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":76805,"grantee":"Pioneer Public Television","description":"Prepare construction documents for the preservation of Appleton City Hall exterior envelope.","team":[]}]},
+{"id":"s-23-new-1","name":"Duluth Armory","address":"1305 London Rd, Duluth, MN 55804","city":"Duluth","county":"St. Louis","congressionalDistrict":"District 8","lat":46.798,"lng":-92.0848,"nrhpListed":true,"nrhpYear":1985,"propertyType":"Government / Civic","notes":"Massive armory building in Duluth; now used as arts and music venue.","projects":[{"id":"p-23-n1a","name":"Partial Reroofing","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2024-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2023","grantAmount":250000,"grantee":"Armory Arts and Music Center","description":"Complete partial reroofing on the Duluth Armory.","team":[]}]},
+{"id":"s-23-new-2","name":"Sacred Heart Cathedral (Duluth)","address":"211 W 4th St, Duluth, MN 55806","city":"Duluth","county":"St. Louis","congressionalDistrict":"District 8","lat":46.7866,"lng":-92.1007,"nrhpListed":true,"nrhpYear":1980,"propertyType":"Religious","notes":"Catholic cathedral in Duluth, listed in the National Register.","projects":[{"id":"p-23-n2a","name":"Roofing and Gutter Repair","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2024-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2023","grantAmount":69373,"grantee":"Sacred Heart John Chebul Memorial Center Association","description":"Repair roof and gutters for Sacred Heart Cathedral.","team":[]}]},
+{"id":"s-23-new-3","name":"25 W. Superior St. (Former Schobes Building)","address":"25 W Superior St, Duluth, MN 55802","city":"Duluth","county":"St. Louis","congressionalDistrict":"District 8","lat":46.7869,"lng":-92.1015,"nrhpListed":true,"nrhpYear":1985,"propertyType":"Commercial","notes":"Former J.C. Schobes Bakery and Confectionery building in the Duluth Commercial Historic District.","projects":[{"id":"p-23-n3a","name":"Roof Rehabilitation and Exterior Work","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2024-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2023","grantAmount":200000,"grantee":"Children's Dental Services","description":"Complete roof rehabilitation and exterior work on 25 W. Superior St., Duluth.","team":[]}]},
+{"id":"s-23-new-4","name":"Blue Valley Creamery (Sauk Centre)","address":"Sauk Centre, MN 56378","city":"Sauk Centre","county":"Stearns","congressionalDistrict":"District 6","lat":45.7378,"lng":-94.9528,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Industrial","notes":"Historic creamery building in Sauk Centre.","projects":[{"id":"p-23-n4a","name":"Pre-Construction Documents & Exterior Masonry Restoration","type":"Historic structure report","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2024-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2023","grantAmount":48718,"grantee":"Sauk Centre Area History Museum and Research Center","description":"Produce drawings for restoration of the Blue Valley Creamery exterior masonry.","team":[]}]},
+{"id":"s-23-new-5","name":"Maynard State Bank","address":"Maynard, MN 56260","city":"Maynard","county":"Chippewa","congressionalDistrict":"District 7","lat":44.9097,"lng":-95.4663,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Commercial","notes":"Historic bank building in the small town of Maynard.","projects":[{"id":"p-23-n5a","name":"Roof Replacement","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2024-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2023","grantAmount":155260,"grantee":"City of Maynard","description":"Complete roof repairs on the Maynard State Bank.","team":[]}]},
+{"id":"s-23-new-6","name":"Oaks Lakeside Pavilion (Gaylord)","address":"Gaylord, MN 55334","city":"Gaylord","county":"Sibley","congressionalDistrict":"District 1","lat":44.553,"lng":-94.2197,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Landscape / Park","notes":"Historic lakeside pavilion in the community of Gaylord.","projects":[{"id":"p-23-n6a","name":"Restoration","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2024-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2023","grantAmount":262774,"grantee":"City of Gaylord","description":"Complete restoration on the Oaks Lakeside Pavilion.","team":[]}]},
+{"id":"s-23-new-7","name":"Sandstone Public School (Construction Docs)","address":"Sandstone, MN 55072","city":"Sandstone","county":"Pine","congressionalDistrict":"District 8","lat":46.1375,"lng":-92.8693,"nrhpListed":true,"nrhpYear":2005,"propertyType":"Government / Civic","notes":"Historic school building; construction documents phase preceding FY2024 repair grant.","projects":[{"id":"p-23-n7a","name":"Roof Stabilization Construction Documents","type":"Historic structure report","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2024-01-01","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2023","grantAmount":175500,"grantee":"City of Sandstone","description":"Complete plans and preparation for Sandstone Public School Building roof stabilization.","team":[]}]},
+{"id":"s-23-new-8","name":"John Lind House","address":"622 Center St, New Ulm, MN 56073","city":"New Ulm","county":"Brown","congressionalDistrict":"District 1","lat":44.3091,"lng":-94.4601,"nrhpListed":true,"nrhpYear":1975,"propertyType":"Residential","notes":"Home of Governor John Lind; now managed as a heritage site.","projects":[{"id":"p-23-n8a","name":"Roof Construction Documents","type":"Historic structure report","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2023-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2023","grantAmount":10000,"grantee":"Lind House Association, Inc.","description":"Prepare construction documents for the preservation of the roof of the John Lind House.","team":[]}]},
+{"id":"s-23-new-9","name":"Bergquist Cabin (Clay County)","address":"Moorhead, MN 56560","city":"Moorhead","county":"Clay","congressionalDistrict":"District 7","lat":46.8606,"lng":-96.7497,"nrhpListed":true,"nrhpYear":1990,"propertyType":"Residential","notes":"Historic 1871 log cabin in Clay County.","projects":[{"id":"p-23-n9a","name":"Revised Historic Structures Report","type":"Historic structure report","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2022","grantAmount":10000,"grantee":"Historical and Cultural Society of Clay County","description":"Develop a revised Historic Structure Report for the Bergquist Cabin.","team":[]},{"id":"p-23-n9b","name":"Construction Drawings","type":"Historic structure report","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2024-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2023","grantAmount":10000,"grantee":"Historical and Cultural Society of Clay County","description":"Prepare construction documents for the preservation of the Bergquist Cabin.","team":[]}]},
+{"id":"s-23-new-10","name":"Ranier Community Building","address":"Ranier, MN 56668","city":"Ranier","county":"Koochiching","congressionalDistrict":"District 8","lat":48.6025,"lng":-93.3677,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Government / Civic","notes":"Historic community building in the border town of Ranier.","projects":[{"id":"p-23-n10a","name":"Conditions Assessment","type":"Conditions assessment","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2023-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2023","grantAmount":10000,"grantee":"City of Ranier","description":"Conduct a conditions assessment of the Ranier Community Building.","team":[]}]},
+{"id":"s-23-new-11","name":"Tower Fire Hall - Construction Documents","address":"315 Main St, Tower, MN 55790","city":"Tower","county":"St. Louis","congressionalDistrict":"District 8","lat":47.8044,"lng":-92.2874,"nrhpListed":true,"nrhpYear":2005,"propertyType":"Government / Civic","notes":"Construction document phase for Tower Fire Hall HVAC - precursor to major FY2024 grant.","projects":[{"id":"p-23-n11a","name":"HVAC Construction Documents","type":"Historic structure report","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2023-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2023","grantAmount":45000,"grantee":"Tower-Soudan Historical Society","description":"Produce drawings for restoration of the Tower Fire Hall HVAC, interior masonry and finishes.","team":[]}]},
+{"id":"s-23-new-12","name":"D&IR Railroad Passenger Station (Tower) - Roof","address":"Tower, MN 55790","city":"Tower","county":"St. Louis","congressionalDistrict":"District 8","lat":47.8044,"lng":-92.287,"nrhpListed":true,"nrhpYear":2005,"propertyType":"Bridge / Infrastructure","notes":"Historic 1916 Duluth and Iron Range Railroad Company Passenger Station in Tower.","projects":[{"id":"p-23-n12a","name":"Roof Replacement","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2024-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2023","grantAmount":10000,"grantee":"City of Tower","description":"Replace the roof on the 1916 D&IR Railroad Company Passenger Station.","team":[]}]},
+{"id":"s-24-new-1","name":"Teien Central School District No. 9 Schoolhouse","address":"Teien Township, MN 56723","city":"Hallock","county":"Kittson","congressionalDistrict":"District 7","lat":48.75,"lng":-96.517,"nrhpListed":true,"nrhpYear":2010,"propertyType":"Government / Civic","notes":"1904 rural schoolhouse in Kittson County.","projects":[{"id":"p-24-n1a","name":"Conditions Assessment","type":"Conditions assessment","status":"Completed","dateFunded":"2024-01-01","dateCompleted":"2024-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2024","grantAmount":10000,"grantee":"Township of Teien","description":"Conduct a conditions assessment of the 1904 Teien Central School District No. 9 Schoolhouse.","team":[]}]},
+{"id":"s-24-new-2","name":"Gran Church","address":"Bagley, MN 56621","city":"Bagley","county":"Clearwater","congressionalDistrict":"District 7","lat":47.5264,"lng":-95.4007,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Religious","notes":"Historic rural church in Clearwater County listed in the National Register.","projects":[{"id":"p-24-n2a","name":"Conditions Assessment","type":"Conditions assessment","status":"Completed","dateFunded":"2024-01-01","dateCompleted":"2024-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2024","grantAmount":9500,"grantee":"Clearwater County Historical Society","description":"Conduct a conditions assessment of the Gran Church.","team":[]}]},
+{"id":"s-24-new-3","name":"Mesaba Park Pavilion","address":"Hibbing, MN 55746","city":"Hibbing","county":"St. Louis","congressionalDistrict":"District 8","lat":47.4271,"lng":-92.9376,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Landscape / Park","notes":"1929 pavilion in Mesaba Park, Hibbing; listed in the National Register.","projects":[{"id":"p-24-n3a","name":"Foundation Architectural Drawings","type":"Historic structure report","status":"Completed","dateFunded":"2024-01-01","dateCompleted":"2024-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2024","grantAmount":10000,"grantee":"North Star Foundation of the Mesaba Incorporated","description":"Prepare construction documents for preservation of the 1929 Mesaba Park Pavilion foundation.","team":[]}]},
+{"id":"s-24-new-4","name":"Sam Brown / Fort Wadsworth Cabin","address":"Browns Valley, MN 56219","city":"Browns Valley","county":"Traverse","congressionalDistrict":"District 7","lat":45.5931,"lng":-96.8315,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Other","notes":"Circa 1861 cabin associated with Sam Brown and Fort Wadsworth.","projects":[{"id":"p-24-n4a","name":"Conditions Assessment","type":"Conditions assessment","status":"Completed","dateFunded":"2024-01-01","dateCompleted":"2024-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2024","grantAmount":10000,"grantee":"City of Browns Valley","description":"Conduct a conditions assessment of the Sam Brown/Fort Wadsworth Cabin.","team":[]}]},
+{"id":"s-24-new-5","name":"Prospect House","address":"Battle Lake, MN 56515","city":"Battle Lake","county":"Otter Tail","congressionalDistrict":"District 7","lat":46.2797,"lng":-95.7108,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Residential","notes":"Historic residence at Battle Lake listed in the National Register.","projects":[{"id":"p-24-n5a","name":"Conditions Assessment","type":"Conditions assessment","status":"Completed","dateFunded":"2024-01-01","dateCompleted":"2024-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2024","grantAmount":10000,"grantee":"Prospect House and Civil War Museum","description":"Conduct a conditions assessment of the Prospect House.","team":[]}]},
+{"id":"s-24-new-6","name":"Lewis House and Medical Clinic","address":"Henning, MN 56551","city":"Henning","county":"Otter Tail","congressionalDistrict":"District 7","lat":46.3185,"lng":-95.4401,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Residential","notes":"Historic Lewis House and Medical Clinic in Henning.","projects":[{"id":"p-24-n6a","name":"Conditions Assessment","type":"Conditions assessment","status":"Completed","dateFunded":"2024-01-01","dateCompleted":"2024-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2024","grantAmount":10000,"grantee":"City of Henning","description":"Conduct a conditions assessment of the Lewis House and Medical Clinic.","team":[]}]},
+{"id":"s-24-new-7","name":"Dawson Bank Museum","address":"Dawson, MN 56232","city":"Dawson","county":"Lac qui Parle","congressionalDistrict":"District 7","lat":44.9305,"lng":-96.0564,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Commercial","notes":"1892 Commercial Bank Building in Dawson used as a museum.","projects":[{"id":"p-24-n7a","name":"Roof Replacement","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2024-01-01","dateCompleted":"2024-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2024","grantAmount":9500,"grantee":"Dawson Historical Properties","description":"Replace the roof on the 1892 Commercial Bank Building (Dawson Bank Museum).","team":[]}]},
+{"id":"s-24-new-8","name":"August F. Poehler Home","address":"Henderson, MN 56044","city":"Henderson","county":"Sibley","congressionalDistrict":"District 1","lat":44.5238,"lng":-93.9069,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Residential","notes":"1884 home of August F. Poehler in Henderson; now home to the Sibley County Historical Society.","projects":[{"id":"p-24-n8a","name":"Conditions Assessment","type":"Conditions assessment","status":"Completed","dateFunded":"2024-01-01","dateCompleted":"2024-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2024","grantAmount":10000,"grantee":"Sibley County Historical Society","description":"Conduct a conditions assessment of the 1884 August F. Poehler Home.","team":[]}]},
+{"id":"s-24-new-9","name":"St. Paul's Lutheran Church (Red Wing)","address":"Red Wing, MN 55066","city":"Red Wing","county":"Goodhue","congressionalDistrict":"District 2","lat":44.5633,"lng":-92.5527,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Religious","notes":"Historic Lutheran church in Red Wing listed in the National Register.","projects":[{"id":"p-24-n9a","name":"Conditions Assessment","type":"Conditions assessment","status":"Completed","dateFunded":"2024-01-01","dateCompleted":"2024-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2024","grantAmount":10000,"grantee":"St. Paul Lutheran Church","description":"Conduct a conditions assessment of St. Paul's Lutheran Church.","team":[]}]},
+{"id":"sb-1","name":"Norman County Courthouse","address":"16 3rd Ave E, Ada, MN 56510","city":"Ada","county":"Norman","congressionalDistrict":"District 7","lat":47.2947,"lng":-96.5155,"nrhpListed":true,"nrhpYear":1985,"propertyType":"Government / Civic","notes":"Historic county courthouse in Ada; cited as example of MNHS state bond grant program.","projects":[{"id":"pb-1a","name":"Courthouse Preservation","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2020-01-01","dateCompleted":"2023-12-31","fundingSource":"State bond funds","grantProgram":"MNHS State Capital Projects Grants-in-Aid","grantAmount":250000,"grantee":"Norman County","description":"Preserve the Norman County Courthouse, a state bond-funded capital preservation project.","team":[]}]},
+{"id":"sb-2","name":"Olof Swensson Farm Museum","address":"County Rd 6, Granite Falls, MN 56241","city":"Granite Falls","county":"Chippewa","congressionalDistrict":"District 7","lat":44.8677,"lng":-95.5566,"nrhpListed":true,"nrhpYear":1985,"propertyType":"Agricultural","notes":"House built by Swedish immigrant Olof Swensson; listed on National Register.","projects":[{"id":"pb-2a","name":"Roof Replacement","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2025-12-31","fundingSource":"State bond funds","grantProgram":"MNHS State Capital Projects Grants-in-Aid","grantAmount":150000,"grantee":"Chippewa County","description":"Replace the roof on the Olof Swensson House, cited in the MNHS capital budget.","team":[]}]},
+{"id":"sb-3","name":"Anna and Mikko Pyhala Farm","address":"Embarrass, MN 55732","city":"Embarrass","county":"St. Louis","congressionalDistrict":"District 8","lat":47.6602,"lng":-92.1839,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Agricultural","notes":"Finnish immigrant farm in Embarrass Township; cited as MNHS state bond grant example.","projects":[{"id":"pb-3a","name":"Farm Restoration","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2020-01-01","dateCompleted":"2024-12-31","fundingSource":"State bond funds","grantProgram":"MNHS State Capital Projects Grants-in-Aid","grantAmount":175000,"grantee":"Town of Embarrass","description":"Restore the Anna and Mikko Pyhala Farm in Embarrass Township.","team":[]}]},
+{"id":"sb-4","name":"Mahnomen City Hall (Bond Grant)","address":"Mahnomen, MN 56557","city":"Mahnomen","county":"Mahnomen","congressionalDistrict":"District 7","lat":47.3247,"lng":-95.9699,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Government / Civic","notes":"Mahnomen City Hall restoration; cited in MNHS capital budget as bond grant example.","projects":[{"id":"pb-4a","name":"City Hall Restoration","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2025-12-31","fundingSource":"State bond funds","grantProgram":"MNHS State Capital Projects Grants-in-Aid","grantAmount":300000,"grantee":"City of Mahnomen","description":"Restore Mahnomen City Hall; cited as example in MNHS capital budget request.","team":[]}]},
+{"id":"sb-5","name":"Winona Masonic Hall / Senior Center","address":"151 W 4th St, Winona, MN 55987","city":"Winona","county":"Winona","congressionalDistrict":"District 1","lat":43.9989,"lng":-91.6385,"nrhpListed":true,"nrhpYear":1985,"propertyType":"Commercial","notes":"Historic Masonic temple in Winona; cited in capital budget as bond grant example. Also received Legacy grant for exterior restoration in FY2019.","projects":[{"id":"pb-5a","name":"Senior Center Preservation (Bond)","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2026-12-31","fundingSource":"State bond funds","grantProgram":"MNHS State Capital Projects Grants-in-Aid","grantAmount":400000,"grantee":"City of Winona","description":"Preserve the Winona Masonic Hall / Senior Center with state bond funds.","team":[]},{"id":"pb-5b","name":"Exterior Restoration","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2019-01-01","dateCompleted":"2020-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2019","grantAmount":316993,"grantee":"City of Winona","description":"Repair the exterior of the Winona Masonic Temple.","team":[]}]},
+{"id":"sb-6","name":"Robbinsdale Branch Library","address":"4221 Hubbard Ave N, Robbinsdale, MN 55422","city":"Robbinsdale","county":"Hennepin","congressionalDistrict":"District 3","lat":45.0321,"lng":-93.3344,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Government / Civic","notes":"Historic Carnegie-era branch library in Robbinsdale; cited in MNHS capital budget.","projects":[{"id":"pb-6a","name":"Library Restoration (Bond)","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2020-01-01","dateCompleted":"2023-12-31","fundingSource":"State bond funds","grantProgram":"MNHS State Capital Projects Grants-in-Aid","grantAmount":350000,"grantee":"City of Robbinsdale","description":"Restore the Robbinsdale Branch Library.","team":[]}]},
+{"id":"sb-7","name":"Rensselaer Hubbard House","address":"606 S Broad St, Mankato, MN 56001","city":"Mankato","county":"Blue Earth","congressionalDistrict":"District 1","lat":44.1632,"lng":-94.0072,"nrhpListed":true,"nrhpYear":1980,"propertyType":"Residential","notes":"Victorian mansion in Mankato; now a museum. Cited in MNHS capital budget as bond grant example.","projects":[{"id":"pb-7a","name":"Mansion Restoration (Bond)","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2023-01-01","dateCompleted":"2026-12-31","fundingSource":"State bond funds","grantProgram":"MNHS State Capital Projects Grants-in-Aid","grantAmount":300000,"grantee":"City of Mankato","description":"Restore the Rensselaer Hubbard House in Mankato.","team":[]}]},
+{"id":"sb-8","name":"Bemidji Carnegie Library","address":"509 America Ave NW, Bemidji, MN 56601","city":"Bemidji","county":"Beltrami","congressionalDistrict":"District 7","lat":47.4716,"lng":-94.8777,"nrhpListed":true,"nrhpYear":1990,"propertyType":"Government / Civic","notes":"1912 Carnegie library in Bemidji; cited in MNHS capital budget as bond grant example.","projects":[{"id":"pb-8a","name":"Library Preservation (Bond)","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2020-01-01","dateCompleted":"2024-12-31","fundingSource":"State bond funds","grantProgram":"MNHS State Capital Projects Grants-in-Aid","grantAmount":400000,"grantee":"City of Bemidji","description":"Preserve the Bemidji Carnegie Library with state bond funds.","team":[]}]},
+{"id":"sb-9","name":"Minneapolis Pioneers and Soldiers Memorial Cemetery","address":"2945 Cedar Ave S, Minneapolis, MN 55407","city":"Minneapolis","county":"Hennepin","congressionalDistrict":"District 5","lat":44.9289,"lng":-93.2457,"nrhpListed":true,"nrhpYear":1985,"propertyType":"Landscape / Park","notes":"Historic cemetery established 1853; one of the oldest in Minnesota. Cited in MNHS capital budget.","projects":[{"id":"pb-9a","name":"Cemetery Preservation (Bond)","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2020-01-01","dateCompleted":"2024-12-31","fundingSource":"State bond funds","grantProgram":"MNHS State Capital Projects Grants-in-Aid","grantAmount":200000,"grantee":"City of Minneapolis","description":"Preserve the Minneapolis Pioneers and Soldiers Memorial Cemetery.","team":[]}]},
+{"id":"sb-10","name":"Norenberg Estate Water Tower","address":"2840 North Shore Dr, Wayzata, MN 55391","city":"Wayzata","county":"Hennepin","congressionalDistrict":"District 3","lat":44.9849,"lng":-93.5382,"nrhpListed":true,"nrhpYear":1975,"propertyType":"Other","notes":"Historic water tower on the Norenberg Estate on Lake Minnetonka; cited in MNHS capital budget.","projects":[{"id":"pb-10a","name":"Water Tower Restoration (Bond)","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2020-01-01","dateCompleted":"2024-12-31","fundingSource":"State bond funds","grantProgram":"MNHS State Capital Projects Grants-in-Aid","grantAmount":175000,"grantee":"Three Rivers Park District","description":"Restore the Norenberg Estate Water Tower.","team":[]}]},
+{"id":"sb-11","name":"O.G. Anderson and Company Store","address":"Minneota, MN 56264","city":"Minneota","county":"Lyon","congressionalDistrict":"District 7","lat":44.5644,"lng":-95.9843,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Commercial","notes":"Historic general store in the small community of Minneota; cited in MNHS capital budget.","projects":[{"id":"pb-11a","name":"Store Restoration (Bond)","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2020-01-01","dateCompleted":"2024-12-31","fundingSource":"State bond funds","grantProgram":"MNHS State Capital Projects Grants-in-Aid","grantAmount":200000,"grantee":"City of Minneota","description":"Restore the O.G. Anderson and Company Store.","team":[]}]},
+{"id":"s-19-new-1","name":"Second National Bank / Islamic Center of Winona","address":"Winona, MN 55987","city":"Winona","county":"Winona","congressionalDistrict":"District 1","lat":43.9989,"lng":-91.6393,"nrhpListed":true,"nrhpYear":1985,"propertyType":"Religious","notes":"Former Second National Bank now serving as the Islamic Center of Winona; listed in National Register.","projects":[{"id":"p-19-n1a","name":"Architectural Drawings for Preservation","type":"Historic structure report","status":"Completed","dateFunded":"2019-01-01","dateCompleted":"2020-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2019","grantAmount":56500,"grantee":"Islamic Center of Winona","description":"Develop architectural drawings for the Second National Bank building.","team":[]}]},
+{"id":"s-19-new-2","name":"New Ulm Post Office - West Attic Masonry","address":"27 N Broadway, New Ulm, MN 56073","city":"New Ulm","county":"Brown","congressionalDistrict":"District 1","lat":44.3127,"lng":-94.4607,"nrhpListed":true,"nrhpYear":1985,"propertyType":"Government / Civic","notes":"Phase 2 of New Ulm Post Office restoration (west attic level, FY2019) \u2014 building also received FY2022 south attic work.","projects":[{"id":"p-19-n2a","name":"West Attic Masonry, Terracotta & Window Restoration","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2019-01-01","dateCompleted":"2020-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2019","grantAmount":167969,"grantee":"Brown County","description":"Repair masonry, terracotta and windows on the New Ulm Post Office (west attic level).","team":[]}]},
+{"id":"s-22-new-14","name":"Central Presbyterian Church","address":"12 W 9th St, St. Paul, MN 55102","city":"Saint Paul","county":"Ramsey","congressionalDistrict":"District 4","lat":44.9524,"lng":-93.0985,"nrhpListed":true,"nrhpYear":1980,"propertyType":"Religious","notes":"Historic downtown St. Paul church, listed in the National Register.","projects":[{"id":"p-22-n14a","name":"Building Element Stabilization","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":120000,"grantee":"Central Presbyterian Church / Presbyterian Church (USA)","description":"Stabilize building elements on Central Presbyterian Church.","team":[]}]},
+{"id":"s-22-new-15","name":"Charles Thompson Memorial Hall","address":"179 Robie St E, St. Paul, MN 55107","city":"Saint Paul","county":"Ramsey","congressionalDistrict":"District 4","lat":44.9351,"lng":-93.0835,"nrhpListed":true,"nrhpYear":1990,"propertyType":"Commercial","notes":"Historic memorial hall in the Dayton's Bluff neighborhood of St. Paul.","projects":[{"id":"p-22-n15a","name":"Building Feature Restoration","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":215182,"grantee":"Charles Thompson Memorial Hall","description":"Restore building features on Charles Thompson Memorial Hall.","team":[]}]},
+{"id":"s-22-new-16","name":"Odeon Theatre (Belview)","address":"Belview, MN 56214","city":"Belview","county":"Redwood","congressionalDistrict":"District 1","lat":44.5969,"lng":-95.3205,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Commercial","notes":"Historic 1901 theater in downtown Belview; featured in 2023 Legacy Report as a standout project.","projects":[{"id":"p-22-n16a","name":"Roof Repairs and Restoration","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":198800,"grantee":"City of Belview / Odeon Theatre","description":"Stabilize and restore the historic Odeon Theatre's roof and Queen Anne architectural features.","team":[]}]},
+{"id":"s-22-new-17","name":"Dinehart Holt House","address":"Slayton, MN 56172","city":"Slayton","county":"Murray","congressionalDistrict":"District 1","lat":43.9834,"lng":-95.7523,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Residential","notes":"1891 historic residence in Slayton.","projects":[{"id":"p-22-n17a","name":"Masonry and Stair Repair","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2021-01-01","dateCompleted":"2022-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2021","grantAmount":114766,"grantee":"Murray County","description":"Repair masonry and stairs at the 1891 Dinehart Holt House.","team":[]}]},
+{"id":"s-24-new-12","name":"George Stoppel Stone House and Barn","address":"Olmsted County, MN 55901","city":"Rochester","county":"Olmsted","congressionalDistrict":"District 1","lat":43.9862,"lng":-92.2949,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Agricultural","notes":"Historic stone farmhouse and barn in Olmsted County; received a special Legacy appropriation.","projects":[{"id":"p-24-n12a","name":"Stone House and Barn Rehabilitation + Accessible Pathway","type":"Architectural rehabilitation","status":"Active","dateFunded":"2024-01-01","dateCompleted":"","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Special Appropriation (FY2024)","grantAmount":500000,"grantee":"Olmsted County Historical Society","description":"Rehabilitate the historic George Stoppel stone house and barn and construct an accessible pathway.","team":[]}]},
+{"id":"s-24-new-13","name":"Lawshe Memorial Museum","address":"130 3rd Ave W, Farmington, MN 55024","city":"Farmington","county":"Dakota","congressionalDistrict":"District 2","lat":44.6494,"lng":-93.1513,"nrhpListed":false,"nrhpYear":"","propertyType":"Government / Civic","notes":"Historic museum building in Farmington; received special Legacy appropriations in FY2024 and FY2025.","projects":[{"id":"p-24-n13a","name":"Upgrades and Improvements","type":"Architectural rehabilitation","status":"Active","dateFunded":"2024-01-01","dateCompleted":"","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Special Appropriation (FY2024)","grantAmount":275000,"grantee":"Dakota County Historical Society","description":"Upgrade and improve the Lawshe Memorial Museum.","team":[]},{"id":"p-24-n13b","name":"Exhibits Design and Build","type":"Architectural rehabilitation","status":"Active","dateFunded":"2025-01-01","dateCompleted":"","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Special Appropriation (FY2025)","grantAmount":251000,"grantee":"Dakota County Historical Society","description":"Design and build exhibits at the Lawshe Memorial Museum.","team":[]}]},
+{"id":"s-21-new-1","name":"Historic Canby Theatre","address":"118 Oscar Ave N, Canby, MN 56220","city":"Canby","county":"Yellow Medicine","congressionalDistrict":"District 7","lat":44.7072,"lng":-96.2716,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Commercial","notes":"1939 theater building in Canby; received Legacy grants in both FY2021 (repair) and FY2022 (construction docs).","projects":[{"id":"p-21-n1a","name":"Building Repair","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2021-01-01","dateCompleted":"2022-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2021","grantAmount":39000,"grantee":"City of Canby","description":"Repair the 1939 Historic Canby Theatre.","team":[]}]},
+{"id":"s-21-new-2","name":"CS&P Omaha Railway Turntable (Slayton)","address":"Slayton, MN 56172","city":"Slayton","county":"Murray","congressionalDistrict":"District 1","lat":43.9834,"lng":-95.7523,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Bridge / Infrastructure","notes":"Historic railroad turntable structure in Slayton.","projects":[{"id":"p-21-n2a","name":"Construction Documents for Preservation","type":"Historic structure report","status":"Completed","dateFunded":"2021-01-01","dateCompleted":"2022-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2021","grantAmount":23700,"grantee":"Murray County","description":"Prepare construction documents for preservation of the Chicago, St. Paul, Minneapolis, and Omaha Turntable.","team":[]}]},
+{"id":"s-16-1","name":"Bemidji Carnegie Library","address":"509 America Ave NW, Bemidji, MN 56601","city":"Bemidji","county":"Beltrami","congressionalDistrict":"District 7","lat":47.4716,"lng":-94.8777,"nrhpListed":true,"nrhpYear":1990,"propertyType":"Government / Civic","notes":"1912 Carnegie library in Bemidji. Legacy grant for rehabilitation (CY2016) AND state bond grant (cited in capital budget).","projects":[{"id":"p-16-1a","name":"Rehabilitation","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2016-01-01","dateCompleted":"2018-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2016","grantAmount":345957,"grantee":"City of Bemidji","description":"Repair the Bemidji Carnegie Library.","team":[]}]},
+{"id":"s-16-2","name":"Mahnomen City Hall (Feasibility Study)","address":"Mahnomen, MN 56557","city":"Mahnomen","county":"Mahnomen","congressionalDistrict":"District 7","lat":47.3247,"lng":-95.9699,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Government / Civic","notes":"Feasibility study in CY2016 preceding ADA/water infiltration work.","projects":[{"id":"p-16-2a","name":"ADA and Water Infiltration Feasibility Study","type":"Conditions assessment","status":"Completed","dateFunded":"2016-01-01","dateCompleted":"2017-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2016","grantAmount":7550,"grantee":"City of Mahnomen","description":"Conduct a feasibility study of Mahnomen City Hall for ADA compliance and water infiltration.","team":[]}]},
+{"id":"s-15-1","name":"Bigfork Village Hall","address":"Bigfork, MN 56628","city":"Bigfork","county":"Itasca","congressionalDistrict":"District 8","lat":47.7503,"lng":-93.6462,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Government / Civic","notes":"Historic village hall in Bigfork, listed in the National Register.","projects":[{"id":"p-15-1a","name":"Rehabilitation Phase 1","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2015-01-01","dateCompleted":"2017-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2015","grantAmount":259883,"grantee":"City of Bigfork","description":"Begin repairing the Bigfork Village Hall.","team":[]}]},
+{"id":"s-15-2","name":"Hubbard County Courthouse (Conditions Assessment)","address":"301 Court Ave, Park Rapids, MN 56470","city":"Park Rapids","county":"Hubbard","congressionalDistrict":"District 7","lat":46.9213,"lng":-95.0586,"nrhpListed":true,"nrhpYear":1990,"propertyType":"Government / Civic","notes":"Conditions assessment in CY2015, preceding the FY2022 roof replacement.","projects":[{"id":"p-15-2a","name":"Conditions and Structural Assessment","type":"Conditions assessment","status":"Completed","dateFunded":"2015-01-01","dateCompleted":"2016-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Mid-Size Grant FY2015","grantAmount":12500,"grantee":"Hubbard County","description":"Conduct a conditions assessment of the Hubbard County Courthouse.","team":[]}]},
+{"id":"s-15-3","name":"St. John the Divine Episcopal Church (Moorhead)","address":"Moorhead, MN 56560","city":"Moorhead","county":"Clay","congressionalDistrict":"District 7","lat":46.8606,"lng":-96.7497,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Religious","notes":"Historic Episcopal church in Moorhead, listed in the National Register.","projects":[{"id":"p-15-3a","name":"Condition Assessment","type":"Conditions assessment","status":"Completed","dateFunded":"2015-01-01","dateCompleted":"2016-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2015","grantAmount":9500,"grantee":"St. John the Divine Episcopal Church","description":"Conduct a conditions assessment of St. John the Divine Episcopal Church.","team":[]}]},
+{"id":"s-14-1","name":"Princeton Great Northern Depot","address":"100 N 7th Ave, Princeton, MN 55371","city":"Princeton","county":"Mille Lacs","congressionalDistrict":"District 6","lat":45.5696,"lng":-93.5847,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Bridge / Infrastructure","notes":"1902 Great Northern Railway depot in Princeton; home to Mille Lacs County Historical Society.","projects":[{"id":"p-14-1a","name":"Roof Assessment","type":"Conditions assessment","status":"Completed","dateFunded":"2012-01-01","dateCompleted":"2013-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2012","grantAmount":7000,"grantee":"Mille Lacs County Historical Society","description":"Conduct architectural assessment of the roof of the Princeton Great Northern Depot.","team":[]},{"id":"p-14-1b","name":"Roof Replacement","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2014-01-01","dateCompleted":"2015-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2014","grantAmount":245685,"grantee":"Mille Lacs County Historical Society","description":"Replace the roof of the Princeton Great Northern Depot, with brick, stone, mortar and flashing repairs.","team":[]}]},
+{"id":"s-14-2","name":"Crookston Carnegie Public Library","address":"Crookston, MN 56716","city":"Crookston","county":"Polk","congressionalDistrict":"District 7","lat":47.7742,"lng":-96.6097,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Government / Civic","notes":"Historic Carnegie library in Crookston, listed in the National Register.","projects":[{"id":"p-14-2a","name":"Conditions Assessment","type":"Conditions assessment","status":"Completed","dateFunded":"2014-01-01","dateCompleted":"2015-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2014","grantAmount":10000,"grantee":"Polk County Historical Society","description":"Conduct a conditions assessment of the Crookston Carnegie Public Library.","team":[]}]},
+{"id":"s-14-3","name":"Cathedral of the Immaculate Conception (Phase 1)","address":"109 E Robert St, Crookston, MN 56716","city":"Crookston","county":"Polk","congressionalDistrict":"District 7","lat":47.7742,"lng":-96.6097,"nrhpListed":true,"nrhpYear":1990,"propertyType":"Religious","notes":"Conditions assessment in CY2014, preceding the CY2018 major stabilization grant.","projects":[{"id":"p-14-3a","name":"Conditions Assessment","type":"Conditions assessment","status":"Completed","dateFunded":"2014-01-01","dateCompleted":"2015-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Mid-Size Grant FY2014","grantAmount":13000,"grantee":"Prairie Skyline Foundation, Inc.","description":"Conduct a conditions assessment and planning documents for the Cathedral of the Immaculate Conception.","team":[]}]},
+{"id":"s-14-4","name":"Pattern Shop Building (AIFCS)","address":"1001 University Ave NE, Minneapolis, MN 55413","city":"Minneapolis","county":"Hennepin","congressionalDistrict":"District 5","lat":44.9944,"lng":-93.2462,"nrhpListed":true,"nrhpYear":1985,"propertyType":"Industrial","notes":"1882 Pattern Shop building built under J.J. Hill's direction; one of the oldest railroad shops in Minnesota.","projects":[{"id":"p-14-4a","name":"Collapsed Roof Repair","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2013-01-01","dateCompleted":"2014-12-31","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2013","grantAmount":120000,"grantee":"American Indian Family and Children's Services","description":"Repair the collapsed roof of the historic Pattern Shop building.","team":[]}]},
+{"id":"s-14-5","name":"Pipestone Indian School Superintendent's Residence","address":"Pipestone, MN 56164","city":"Pipestone","county":"Pipestone","congressionalDistrict":"District 1","lat":44.0003,"lng":-96.3175,"nrhpListed":true,"nrhpYear":1993,"propertyType":"Government / Civic","notes":"1907 superintendent's residence of the Pipestone Indian Boarding School; one of Minnesota's most endangered historic sites.","projects":[{"id":"p-14-5a","name":"Workplan for Exterior Stabilization","type":"Historic structure report","status":"Completed","dateFunded":"2014-01-01","dateCompleted":"2015-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2014","grantAmount":38000,"grantee":"Pipestone Indian Shrine Association","description":"Hire a qualified architect to create a workplan to preserve and stabilize the exterior of the Pipestone Indian School Superintendent's Residence.","team":[]},{"id":"p-14-5b","name":"Final Design and Construction Documents","type":"Historic structure report","status":"Completed","dateFunded":"2016-01-01","dateCompleted":"2017-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2016","grantAmount":10000,"grantee":"Pipestone Indian Shrine Association","description":"Prepare final design and construction documents for the Pipestone Indian School Superintendent's Residence.","team":[]}]},
+{"id":"s-19-new-3","name":"Wasioja Civil War Recruiting Station (Condition Assessment)","address":"Wasioja, MN 55955","city":"Mantorville","county":"Dodge","congressionalDistrict":"District 1","lat":44.0736,"lng":-92.7561,"nrhpListed":true,"nrhpYear":1975,"propertyType":"Government / Civic","notes":"Condition assessment in CY2019, with restoration previously completed in FY2018.","projects":[{"id":"p-19-n3a","name":"School Conditions Assessment","type":"Conditions assessment","status":"Completed","dateFunded":"2019-01-01","dateCompleted":"2020-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2019","grantAmount":10000,"grantee":"Dodge County Historical Society","description":"Conduct a condition assessment of the Wasioja School.","team":[]}]},
+{"id":"s-21-new-3","name":"Worthington Armory","address":"1000 Diagonal Rd, Worthington, MN 56187","city":"Worthington","county":"Nobles","congressionalDistrict":"District 1","lat":43.6197,"lng":-95.5936,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Government / Civic","notes":"Historic National Guard armory in Worthington.","projects":[{"id":"p-21-n3a","name":"HVAC System Upgrade","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2021-01-01","dateCompleted":"2022-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2021","grantAmount":198301,"grantee":"Nobles County","description":"Upgrade the Worthington Armory's HVAC system to museum standards.","team":[]}]},
+{"id":"s-20-1","name":"Afton Historical Museum (former Congregational Church)","address":"Afton, MN 55001","city":"Afton","county":"Washington","congressionalDistrict":"District 4","lat":44.904,"lng":-92.7887,"nrhpListed":true,"nrhpYear":2000,"propertyType":"Religious","notes":"1868 historic Congregational church building in the Village of Afton; home of Afton Historical Society.","projects":[{"id":"p-20-1a","name":"Mural Restoration","type":"Architectural rehabilitation","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":147220,"grantee":"City of Afton","description":"Restore a significant wall mural in the historic Afton Historical Museum (former Congregational Church).","team":[]}]},
+{"id":"s-19-new-4","name":"Glensheen / Congdon Estate (FY2019 Carriage House)","address":"3300 London Rd, Duluth, MN 55804","city":"Duluth","county":"St. Louis","congressionalDistrict":"District 8","lat":46.8197,"lng":-92.0403,"nrhpListed":true,"nrhpYear":1991,"propertyType":"Residential","notes":"Carriage house exterior preservation \u2014 precursor grant to the FY2020 full carriage house and FY2023/FY2025 masonry grants.","projects":[{"id":"p-19-n4a","name":"Carriage House Exterior Preservation (Pre-phase)","type":"Historic structure report","status":"Completed","dateFunded":"2019-01-01","dateCompleted":"2020-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Small Grant FY2019","grantAmount":10000,"grantee":"Regents of the University of Minnesota (Glensheen)","description":"Hire a qualified conservator to restore a significant stained glass window at Glensheen.","team":[]}]},
+{"id":"s-22-new-18","name":"First Congregational Church of Winona, UCC","address":"Winona, MN 55987","city":"Winona","county":"Winona","congressionalDistrict":"District 1","lat":43.9989,"lng":-91.6385,"nrhpListed":true,"nrhpYear":1985,"propertyType":"Religious","notes":"Historic Congregational church in Winona, listed in the National Register.","projects":[{"id":"p-22-n18a","name":"Construction Documents for Preservation","type":"Historic structure report","status":"Completed","dateFunded":"2022-01-01","dateCompleted":"2023-06-30","fundingSource":"State grants (MN SHPO, Legacy funds)","grantProgram":"MNHS Legacy Large Grant FY2022","grantAmount":44500,"grantee":"First Congregational Church of Winona","description":"Prepare construction documents for the preservation of First Congregational Church of Winona, UCC.","team":[]}]},
+];
+// ══════════════════════════════════════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════════════════════════════════════
+const KEY = 'mn-historic-db-v6';
+let sites = [];
+let currentView = 'list';
+let currentSiteId = null;
+let currentProjId = null;
+let searchVal = '', fCounty = '', fType = '', fDistrict = '';
+let saveTimer = null;
+
+function loadData() {
+  try {
+    const s = localStorage.getItem(KEY);
+    if (s) { const d = JSON.parse(s); if (d.sites && d.sites.length > 0) return d.sites; }
+  } catch(e) {}
+  return JSON.parse(JSON.stringify(SEED_SITES));
+}
+
+function persistData() {
+  clearTimeout(saveTimer);
+  setSaving(true);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(KEY, JSON.stringify({sites})); } catch(e) {}
+    setSaving(false);
+  }, 800);
+}
+
+function setSaving(v) {
+  const dot = document.getElementById('save-dot');
+  const tag = document.getElementById('save-tag');
+  if (!dot) return;
+  if (v) { dot.style.background='#f59e0b'; tag.innerHTML='<span class="save-dot" id="save-dot" style="background:#f59e0b"></span> Saving\u2026'; }
+  else { dot.style.background='#22d3a0'; tag.innerHTML='<span class="save-dot" id="save-dot" style="background:#22d3a0"></span> All saved'; }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// HELPERS
+// ══════════════════════════════════════════════════════════════════════════════
+function uid() { return 'id-' + Math.random().toString(36).slice(2,10); }
+function fmt$(n) { return n ? '$'+Number(n).toLocaleString() : '—'; }
+function fmtDate(s) {
+  if (!s) return '—';
+  const [y,m,d] = s.split('-');
+  const mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return mo[+m-1]+' '+(+d)+', '+y;
+}
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+function chip(color, text) {
+  return `<span class="chip" style="background:${color}22;color:${color};border:1px solid ${color}44">${esc(text)}</span>`;
+}
+
+function statusChip(status) {
+  const c = STATUS_COLORS[status] || '#6b7280';
+  return chip(c, status);
+}
+
+function showToast(msg, type='ok') {
+  const t = document.getElementById('toast');
+  t.style.background = type==='warn' ? 'rgba(120,40,0,.95)' : 'rgba(6,60,40,.95)';
+  t.textContent = (type==='ok' ? '✓ ' : '') + msg;
+  t.style.display = 'block';
+  setTimeout(() => { t.style.display='none'; }, 2800);
+}
+
+function updateOverview() {
+  document.getElementById('ov-sites').textContent = sites.length;
+  document.getElementById('ov-projects').textContent = sites.reduce((n,s)=>n+s.projects.length,0);
+  document.getElementById('ov-nrhp').textContent = sites.filter(s=>s.nrhpListed).length;
+  const tf = sites.reduce((n,s)=>n+s.projects.reduce((m,p)=>m+(+p.grantAmount||0),0),0);
+  document.getElementById('ov-funding').textContent = fmt$(tf);
+}
+
+function getFiltered() {
+  return sites.filter(s => {
+    const q = searchVal.toLowerCase();
+    return (!q || s.name.toLowerCase().includes(q) || s.city.toLowerCase().includes(q) || (s.address||'').toLowerCase().includes(q))
+      && (!fCounty || s.county === fCounty)
+      && (!fDistrict || s.congressionalDistrict === fDistrict)
+      && (!fType || s.projects.some(p => p.type === fType));
+  });
+}
+
+function getSite(id) { return sites.find(s=>s.id===id); }
+function getProj(siteId, projId) { const s=getSite(siteId); return s ? s.projects.find(p=>p.id===projId) : null; }
+
+// ══════════════════════════════════════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════════════════════════════════════
+function showView(view, siteId, projId) {
+  currentView = view;
+  currentSiteId = siteId || null;
+  currentProjId = projId || null;
+
+  ['list','map','sources'].forEach(v => {
+    const b = document.getElementById('nav-'+v);
+    if (b) b.classList.toggle('active', v===view && !['site','addSite','editSite','addProject','editProject'].includes(view));
+  });
+
+  updateOverview();
+  const main = document.getElementById('main');
+  main.className = 'page-anim';
+
+  if (view === 'list') renderList(main);
+  else if (view === 'map') renderMap(main);
+  else if (view === 'sources') renderDataSources(main);
+  else if (view === 'site') renderSiteDetail(main, siteId);
+  else if (view === 'addSite') renderSiteForm(main, null);
+  else if (view === 'editSite') renderSiteForm(main, siteId);
+  else if (view === 'addProject') renderProjForm(main, siteId, null);
+  else if (view === 'editProject') renderProjForm(main, siteId, projId);
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DATA SOURCES VIEW
+// ══════════════════════════════════════════════════════════════════════════════
+function renderDataSources(el) {
+  const covered = [
+    {
+      label: 'MNHS Legacy Grants (Arts & Cultural Heritage Fund)',
+      status: 'partial',
+      detail: 'Competitive grants funded by the Clean Water, Land & Legacy Amendment sales tax. <strong>FY2014–FY2025 fully extracted</strong> from annual Legacy Report PDFs. FY2010–FY2013 grant lists exist in the PDFs but were not fully reached due to document length — building grants from those years are only partially represented.',
+      badge: 'Partial',
+      badgeColor: '#f59e0b'
+    },
+    {
+      label: 'MNHS State Appropriation Grants (Legacy bill line items)',
+      status: 'covered',
+      detail: 'Dollar amounts written directly into the Legacy appropriations bill for named recipients — not competitive. Covered: Litchfield Opera House (FY2018/2022/2025), Fairmont Opera House (FY2018), Fort Snelling Memorial Chapel (FY2018), Andrew Peterson Farm (FY2018), Miller Barn Woodbury (FY2018), George Stoppel Farm (FY2024), Lawshe Memorial Museum (FY2024/2025), Jackson Street Roundhouse (FY2024).',
+      badge: 'Covered',
+      badgeColor: '#22d3a0'
+    },
+    {
+      label: 'MNHS State Capital Projects Grants-in-Aid (GO Bond funds)',
+      status: 'partial',
+      detail: 'GO bond-funded capital grants for publicly owned NRHP properties. Appropriations made in 1994, 1996, 1998, 2000, 2003, 2005, 2006, 2008, 2010, 2012, 2014, 2020, 2023, and 2025. <strong>Only 11 sites in the database</strong>, sourced from the MNHS Preliminary Capital Budget document (July 2025). Complete historical award lists are maintained by MNHS but not published publicly.',
+      badge: 'Partial',
+      badgeColor: '#f59e0b'
+    },
+    {
+      label: 'MN SHPO Certified Local Government (CLG) Grants',
+      status: 'partial',
+      detail: 'Federal Historic Preservation Fund pass-through grants for Certified Local Governments. SHPO distributes at least 10% of its annual HPF allocation competitively to CLGs for survey, planning, and education. <strong>4 CLG sites in database</strong> from recent award lists; earlier years not extracted.',
+      badge: 'Partial',
+      badgeColor: '#f59e0b'
+    },
+    {
+      label: 'NPS Save America\'s Treasures (SAT) Grants',
+      status: 'partial',
+      detail: 'Federal competitive grants for nationally significant historic properties and collections (NHL-level or NRHP nationally significant). Minnesota received <strong>4 historic property SAT grants</strong> per the NPS Midwest Regional page. Fort Snelling Upper Bluff is in the database ($150K in 2006, $300K in 2007). The other 3 Minnesota SAT recipients have not been identified and added.',
+      badge: 'Partial',
+      badgeColor: '#f59e0b'
+    }
+  ];
+
+  const pending = [
+    {
+      label: 'FY2010–FY2013 Legacy Grants',
+      why: 'The PDF grant lists for these early program years exist but were not fully extracted — each report\'s grant list begins around page 19–23 and the fetcher reached token limits before getting there. Known building grants from this period include B\'nai Abraham Synagogue (Virginia), Landmark Center copper roof (St. Paul), Alex Seitaniemi Housebarn (Embarrass), North Branch Library (Minneapolis), Andrew Peterson Farmstead barn foundation, James J. Hill Reference Library stair restoration, Church of St. Peter\'s interior preservation, and Turnblad Mansion construction documents.',
+      action: 'Re-fetch pages 19+ of the 2010, 2011, 2012, and 2013 Legacy Report PDFs with pagination.',
+      effort: 'Medium'
+    },
+    {
+      label: 'Complete State Capital Projects Bond Grant History (1994–present)',
+      why: 'MNHS does not publish award lists for the Capital Projects Grants-in-Aid program online. Historical recipient lists going back to 1994 are maintained internally.',
+      action: 'Contact MNHS grants staff directly: john.beaty@mnhs.org or carolyn.veeser-egbide@mnhs.org and request a complete historical award list.',
+      effort: 'Low (one email)'
+    },
+    {
+      label: 'Federal & State Historic Preservation Tax Credit Projects',
+      why: 'The Minnesota Historic Structure Rehabilitation Tax Credit (20% state + 20% federal, 2010–2022, reinstated through 2031) has funded hundreds of certified historic rehab projects statewide. Project-level data exists in SHPO Part A applications but is not centrally published. Annual economic impact reports from U of MN Extension list some project names but not complete data.',
+      action: 'Submit a data request to MN SHPO (mn.gov/admin/shpo) for project-level award data, or extract project names from the annual economic impact PDF reports at mn.gov/admin/shpo/incentives/state/economicreports/.',
+      effort: 'High'
+    },
+    {
+      label: 'HUD/CDBG-Funded Historic Preservation',
+      why: 'HUD Community Development Block Grant funds flow to cities and counties, some of which use them for historic preservation. There is no central statewide list. DEED (MN Dept of Employment and Economic Development) also occasionally funds preservation-adjacent projects.',
+      action: 'Research city-by-city — contact community development offices in cities with active heritage preservation commissions. No automated extraction is possible.',
+      effort: 'Very High'
+    },
+    {
+      label: 'NPS Preserve America Grants',
+      why: 'A former federal competitive grant program for heritage tourism and preservation planning. Eliminated by the Obama Administration around 2010. Limited Minnesota recipients; program is defunct.',
+      action: 'Low priority — program no longer active. Historical recipients could be identified from archived NPS grant databases.',
+      effort: 'Low (low priority)'
+    },
+    {
+      label: 'Private Foundation Grants',
+      why: 'Several private foundations fund Minnesota historic preservation: Jeffris Family Foundation (HSRs and capital campaigns, $5K–$50K, Midwest focus), National Trust for Historic Preservation Johanna Favrot Fund and Cynthia Woods Mitchell Fund ($2.5K–$15K), Brooks & Joan Fortune Foundation, and others. None publish comprehensive public award lists.',
+      action: 'No systematic extraction is possible without individual grant inquiries or grantee self-reporting. Fort Snelling Upper Bluff received a Johanna Favrot grant ~2007 (cultural landscape study); other MN recipients are untracked.',
+      effort: 'Very High'
+    }
+  ];
+
+  const effortColor = e => e.startsWith('Very') ? '#ef4444' : e === 'High' ? '#f97316' : e === 'Medium' ? '#f59e0b' : '#22d3a0';
+
+  el.innerHTML = `
+    <div style="max-width:860px;margin:0 auto;padding:32px 28px">
+      <h1 style="font-size:22px;font-weight:700;color:#e2e8f0;margin:0 0 6px">Data Sources</h1>
+      <p style="font-size:13px;color:#6a8aa4;margin:0 0 32px">What funding sources are represented in this database, what is partially covered, and what remains to be added.</p>
+
+      <h2 style="font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#2a3a52;margin:0 0 14px">Covered / Partially Covered Sources</h2>
+      <div style="display:flex;flex-direction:column;gap:12px;margin-bottom:36px">
+        ${covered.map(s => `
+          <div style="background:#0b1120;border:1px solid #131e30;border-radius:10px;padding:16px 18px">
+            <div style="display:flex;align-items:flex-start;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:8px">
+              <div style="font-size:13px;font-weight:600;color:#e2e8f0">${s.label}</div>
+              <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:${s.badgeColor}22;color:${s.badgeColor};flex-shrink:0">${s.badge}</span>
+            </div>
+            <div style="font-size:12px;color:#6a8aa4;line-height:1.6">${s.detail}</div>
+          </div>
+        `).join('')}
+      </div>
+
+      <h2 style="font-size:11px;font-weight:700;letter-spacing:1.4px;text-transform:uppercase;color:#2a3a52;margin:0 0 14px">Pending — Not Yet in Database</h2>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        ${pending.map(p => `
+          <div style="background:#0b1120;border:1px solid #131e30;border-radius:10px;padding:16px 18px">
+            <div style="display:flex;align-items:flex-start;gap:12px;justify-content:space-between;flex-wrap:wrap;margin-bottom:10px">
+              <div style="font-size:13px;font-weight:600;color:#e2e8f0">${p.label}</div>
+              <span style="font-size:11px;font-weight:700;padding:3px 9px;border-radius:20px;background:${effortColor(p.effort)}22;color:${effortColor(p.effort)};flex-shrink:0">Effort: ${p.effort}</span>
+            </div>
+            <div style="font-size:12px;color:#6a8aa4;line-height:1.6;margin-bottom:10px">${p.why}</div>
+            <div style="font-size:11px;font-weight:600;color:#2a3a52;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px">Next step</div>
+            <div style="font-size:12px;color:#7a96b0;line-height:1.55;padding:8px 12px;background:#060d18;border-radius:6px;border-left:2px solid #1a2535">${p.action}</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// LIST VIEW
+// ══════════════════════════════════════════════════════════════════════════════
+function renderList(el) {
+  const fs = getFiltered();
+  const totalF = fs.reduce((n,s)=>n+s.projects.reduce((m,p)=>m+(+p.grantAmount||0),0),0);
+  const hasF = searchVal||fCounty||fType||fDistrict;
+
+  el.innerHTML = `
+    <div class="page-header">
+      <h1 class="page-title">Sites</h1>
+      <p class="page-subtitle">${fs.length} historic propert${fs.length===1?'y':'ies'} · ${fmt$(totalF)} shown</p>
+    </div>
+    <div class="filter-bar">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input class="search-input" id="search-inp" placeholder="Search sites, cities, addresses…" value="${esc(searchVal)}" oninput="searchVal=this.value;renderList(document.getElementById('main'))"/>
+      </div>
+      <select class="filter-select" onchange="fCounty=this.value;renderList(document.getElementById('main'))">
+        <option value="">All Counties</option>${MN_COUNTIES.map(c=>`<option value="${esc(c)}"${fCounty===c?' selected':''}>${esc(c)}</option>`).join('')}
+      </select>
+      <select class="filter-select" onchange="fDistrict=this.value;renderList(document.getElementById('main'))">
+        <option value="">All Districts</option>${MN_DISTRICTS.map(d=>`<option value="${esc(d)}"${fDistrict===d?' selected':''}>${esc(d)}</option>`).join('')}
+      </select>
+      <select class="filter-select" onchange="fType=this.value;renderList(document.getElementById('main'))">
+        <option value="">All Project Types</option>${PROJECT_TYPES.map(t=>`<option value="${esc(t)}"${fType===t?' selected':''}>${esc(t)}</option>`).join('')}
+      </select>
+      ${hasF ? `<button class="clear-btn" onclick="searchVal='';fCounty='';fType='';fDistrict='';renderList(document.getElementById('main'))">✕ Clear</button>` : ''}
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Site Name</th><th>City</th><th>County</th><th>District</th><th>NRHP</th><th>Property Type</th><th>Projects</th><th>Funding</th></tr></thead>
+        <tbody>
+          ${fs.length === 0 ? '<tr class="empty-row"><td colspan="8">No sites match your filters.</td></tr>' :
+            fs.map(s => {
+              const tf = s.projects.reduce((n,p)=>n+(+p.grantAmount||0),0);
+              return `<tr onclick="showView('site','${s.id}')">
+                <td class="site-name">${esc(s.name)}</td>
+                <td>${esc(s.city)}</td>
+                <td>${esc(s.county)}</td>
+                <td style="font-size:12px">${esc(s.congressionalDistrict||'—')}</td>
+                <td>${chip(s.nrhpListed?'#22d3a0':'#475569',s.nrhpListed?'Listed':'Unlisted')}</td>
+                <td style="font-size:12px;color:#475569">${esc(s.propertyType)}</td>
+                <td class="center">${chip('#38bdf8',s.projects.length)}</td>
+                <td class="${tf?'mono':'mono empty'}">${tf?fmt$(tf):'—'}</td>
+              </tr>`;
+            }).join('')}
+        </tbody>
+      </table>
+    </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// MAP VIEW
+// ══════════════════════════════════════════════════════════════════════════════
+function renderMap(el) {
+  const fs = getFiltered();
+  const withCoords = fs.filter(s=>s.lat&&s.lng);
+
+  el.innerHTML = `
+    <div class="page-header">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px">
+        <div>
+          <h1 class="page-title">Map View</h1>
+          <p class="page-subtitle">${fs.length} site${fs.length!==1?'s':''} · ${withCoords.length} mapped</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <button id="nrhp-toggle-btn" onclick="toggleNRHPLayer()" style="padding:8px 14px;border-radius:7px;border:1px solid #f59e0b44;background:rgba(245,158,11,.1);color:#f59e0b;font-size:12px;font-weight:600;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;align-items:center;gap:6px">
+            <span id="nrhp-toggle-dot" style="width:8px;height:8px;border-radius:50%;background:#f59e0b;display:inline-block"></span>
+            NRHP Layer: <span id="nrhp-toggle-label">Loading…</span>
+          </button>
+          <div id="nrhp-count-badge" style="font-size:11px;color:#475569;font-family:'DM Mono',monospace"></div>
+        </div>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <div class="search-wrap">
+        <span class="search-icon">⌕</span>
+        <input class="search-input" placeholder="Search…" value="${esc(searchVal)}" oninput="searchVal=this.value;renderMap(document.getElementById('main'))"/>
+      </div>
+      <select class="filter-select" onchange="fCounty=this.value;renderMap(document.getElementById('main'))">
+        <option value="">All Counties</option>${MN_COUNTIES.map(c=>`<option value="${esc(c)}"${fCounty===c?' selected':''}>${esc(c)}</option>`).join('')}
+      </select>
+      <select class="filter-select" onchange="fDistrict=this.value;renderMap(document.getElementById('main'))">
+        <option value="">All Districts</option>${MN_DISTRICTS.map(d=>`<option value="${esc(d)}"${fDistrict===d?' selected':''}>${esc(d)}</option>`).join('')}
+      </select>
+      <select class="filter-select" onchange="fType=this.value;renderMap(document.getElementById('main'))">
+        <option value="">All Project Types</option>${PROJECT_TYPES.map(t=>`<option value="${esc(t)}"${fType===t?' selected':''}>${esc(t)}</option>`).join('')}
+      </select>
+    </div>
+    <div style="display:flex;gap:0;border-radius:12px;border:1px solid #1a2535;overflow:hidden;height:580px">
+      <div id="leaflet-map" style="flex:1;min-width:0;background:#0b1120"></div>
+      <div style="width:230px;border-left:1px solid #1a2535;display:flex;flex-direction:column;padding:16px 0;background:#0b1120">
+        <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#2a3a52;padding:0 16px;margin-bottom:6px">Your Projects</div>
+        <div style="overflow-y:auto;flex:1">
+          ${fs.map(s=>{
+            const tf=s.projects.reduce((n,p)=>n+(+p.grantAmount||0),0);
+            const hasPt = s.lat&&s.lng;
+            return `<div class="map-list-row" onclick="${hasPt?`zoomToSite('${s.id}')`:`showView('site','${s.id}')`}" title="${hasPt?'Zoom to site':'No coordinates — click to view'}">
+              <div class="map-row-name" style="${hasPt?'':'color:#475569'}">${esc(s.name)}</div>
+              <div class="map-row-sub">${esc(s.city)} · ${esc(s.congressionalDistrict||s.county)}</div>
+              <div class="map-row-proj">${s.projects.length} proj · ${fmt$(tf)}</div>
+              ${!hasPt?'<div style="font-size:10px;color:#334155;margin-top:1px">No coordinates</div>':''}
+            </div>`;
+          }).join('')}
+        </div>
+        <div style="padding:12px 16px 0;border-top:1px solid #131e30;margin-top:8px">
+          <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#2a3a52;margin-bottom:8px">Map Legend</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:#64748b">
+              <div style="width:12px;height:12px;border-radius:50%;background:#22d3a0;border:2px solid white;flex-shrink:0"></div> Active project
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:#64748b">
+              <div style="width:12px;height:12px;border-radius:50%;background:#38bdf8;border:2px solid white;flex-shrink:0"></div> Completed project
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:#64748b">
+              <div style="width:12px;height:12px;border-radius:50%;background:#f59e0b;border:2px solid white;flex-shrink:0"></div> Planning / no projects
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:#64748b;margin-top:4px">
+              <div style="width:12px;height:12px;border-radius:50%;background:#f59e0b;opacity:0.5;border:1.5px solid #f59e0b;flex-shrink:0"></div> NRHP point
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:11px;color:#64748b">
+              <div style="width:14px;height:10px;background:rgba(245,158,11,0.2);border:1.5px solid #f59e0b;flex-shrink:0;border-radius:2px"></div> NRHP district/polygon
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div style="font-size:10px;color:#1e2d45;margin-top:6px;text-align:right">
+      NRHP data: <a href="https://mapservices.nps.gov/arcgis/rest/services/cultural_resources/nrhp_locations/MapServer" target="_blank" style="color:#2a3a52">NPS Cultural Resources GIS</a> · Map tiles © <a href="https://www.esri.com/" target="_blank" style="color:#2a3a52">Esri</a> · NRHP data © <a href="https://www.nps.gov/subjects/nationalregister/" target="_blank" style="color:#2a3a52">NPS</a>
+    </div>`;
+
+  setTimeout(() => initLeafletMap(withCoords), 50);
+}
+
+// ── NRHP Layer state ──
+let _nrhpLayerVisible = true;
+let _nrhpWmsLayer = null;
+let _nrhpLoaded = false;
+
+function toggleNRHPLayer() {
+  if (!window._leafletMap) return;
+  _nrhpLayerVisible = !_nrhpLayerVisible;
+  const label = document.getElementById('nrhp-toggle-label');
+  const dot   = document.getElementById('nrhp-toggle-dot');
+  const btn   = document.getElementById('nrhp-toggle-btn');
+  if (_nrhpLayerVisible) {
+    if (_nrhpWmsLayer) _nrhpWmsLayer.addTo(window._leafletMap);
+    if (label) label.textContent = 'On';
+    if (dot)   dot.style.background = '#f59e0b';
+    if (btn)   btn.style.opacity = '1';
+  } else {
+    if (_nrhpWmsLayer) window._leafletMap.removeLayer(_nrhpWmsLayer);
+    if (label) label.textContent = 'Off';
+    if (dot)   dot.style.background = '#334155';
+    if (btn)   btn.style.opacity = '0.6';
+  }
+}
+
+function loadNRHPLayer(map) {
+  if (_nrhpLoaded) return;
+
+  // WMS endpoint — serves rendered images, no CORS or referer restrictions
+  // CQL_FILTER on WMS filters to Minnesota only
+  _nrhpWmsLayer = L.tileLayer.wms(
+    'https://mapservices.nps.gov/arcgis/services/cultural_resources/nrhp_locations/MapServer/WMSServer',
+    {
+      layers: '0,1',
+      format: 'image/png',
+      transparent: true,
+      opacity: 0.8,
+      attribution: 'NRHP © <a href="https://www.nps.gov/subjects/nationalregister/">NPS</a>',
+      // SLD_BODY or CQL_FILTER not supported on WMS from ArcGIS — use bbox filtering via map bounds
+    }
+  );
+
+  _nrhpWmsLayer.on('tileload', function() {
+    const lbl = document.getElementById('nrhp-toggle-label');
+    if (lbl && lbl.textContent === 'Loading…') {
+      lbl.textContent = 'On';
+      const badge = document.getElementById('nrhp-count-badge');
+      if (badge) badge.textContent = 'NRHP properties · click map to identify';
+    }
+  });
+
+  _nrhpWmsLayer.on('tileerror', function(e) {
+    console.warn('NRHP WMS tile error:', e);
+    const lbl = document.getElementById('nrhp-toggle-label');
+    if (lbl) lbl.textContent = 'Unavailable';
+  });
+
+  if (_nrhpLayerVisible) _nrhpWmsLayer.addTo(map);
+  _nrhpLoaded = true;
+
+  // Click → WMS GetFeatureInfo to identify property
+  map.on('click', function(e) {
+    if (!_nrhpLayerVisible || !_nrhpWmsLayer) return;
+    // Only identify if not clicking on one of our own site markers
+    if (e.originalEvent && e.originalEvent._markerClick) return;
+
+    const size = map.getSize();
+    const bounds = map.getBounds();
+    const sw = bounds.getSouthWest();
+    const ne = bounds.getNorthEast();
+    const bbox = `${sw.lng},${sw.lat},${ne.lng},${ne.lat}`;
+    const px = map.latLngToContainerPoint(e.latlng);
+
+    const url = 'https://mapservices.nps.gov/arcgis/services/cultural_resources/nrhp_locations/MapServer/WMSServer' +
+      '?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetFeatureInfo' +
+      '&LAYERS=0,1&QUERY_LAYERS=0,1' +
+      '&BBOX=' + bbox +
+      '&WIDTH=' + size.x + '&HEIGHT=' + size.y +
+      '&X=' + Math.round(px.x) + '&Y=' + Math.round(px.y) +
+      '&INFO_FORMAT=application/json' +
+      '&FEATURE_COUNT=5' +
+      '&SRS=EPSG:4326';
+
+    fetch(url)
+      .then(r => r.json())
+      .then(data => {
+        if (!data.features || data.features.length === 0) return;
+        const p = data.features[0].properties || {};
+        const name   = p.RESNAME || p.resname || 'NRHP Property';
+        const city   = p.CITY   || p.city   || '';
+        const county = p.COUNTY || p.county || '';
+        const refNum = p.REFNUM || p.refnum || '';
+        const cat    = p.CATEGORY || p.category || 'Listed';
+        const npsUrl = refNum ? 'https://npgallery.nps.gov/GetAsset/' + refNum : '';
+        L.popup({ maxWidth: 280, className: 'mn-popup' })
+          .setLatLng(e.latlng)
+          .setContent(
+            '<div style="font-family:\'DM Sans\',sans-serif;padding:4px;min-width:180px">' +
+            '<div style="font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#f59e0b;margin-bottom:4px">NRHP ' + esc(cat) + '</div>' +
+            '<div style="font-size:14px;font-weight:700;color:#f1f5f9;margin-bottom:3px;line-height:1.3">' + esc(name) + '</div>' +
+            '<div style="font-size:12px;color:#64748b;margin-bottom:8px">' + esc(city) + (city && county ? ', ' : '') + esc(county) + ' County</div>' +
+            (refNum ? '<div style="font-size:11px;color:#475569;margin-bottom:8px">Ref #: ' + esc(refNum) + '</div>' : '') +
+            (npsUrl ? '<a href="' + npsUrl + '" target="_blank" style="display:block;padding:6px;border-radius:5px;border:1px solid #f59e0b44;background:rgba(245,158,11,.1);color:#f59e0b;font-size:11px;font-weight:600;text-align:center;font-family:\'DM Sans\',sans-serif;text-decoration:none">View NPS Record →</a>' : '') +
+            '</div>'
+          )
+          .openOn(map);
+      })
+      .catch(() => {}); // silently ignore identify errors
+  });
+
+  const lbl = document.getElementById('nrhp-toggle-label');
+  const badge = document.getElementById('nrhp-count-badge');
+  if (lbl) lbl.textContent = 'Loading…';
+  if (badge) badge.textContent = 'NRHP properties loading…';
+}
+
+
+function initLeafletMap(sitesWithCoords) {
+  if (!window.L) {
+    document.getElementById('leaflet-map').innerHTML = '<div style="padding:40px;color:#475569;text-align:center;font-family:DM Sans,sans-serif">Leaflet map requires an internet connection.</div>';
+    return;
+  }
+
+  if (window._leafletMap) { try { window._leafletMap.remove(); } catch(e){} window._leafletMap = null; }
+  _nrhpPointsLayer = null; _nrhpPolysLayer = null; _nrhpLoaded = false; _nrhpLoading = false;
+
+  const bounds = sitesWithCoords.length > 0 ? sitesWithCoords.map(s => [s.lat, s.lng]) : [[46.5,-94.3]];
+
+  const map = L.map('leaflet-map', { zoomControl: true, attributionControl: true });
+  window._leafletMap = map;
+  window._leafletMarkers = {};
+
+  // Use ESRI World Street Map - works from file:// (no referer policy)
+  const baseLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
+    attribution: 'Tiles © <a href="https://www.esri.com/">Esri</a> &mdash; Sources: Esri, HERE, Garmin, USGS, EPA, USDA',
+    maxZoom: 19
+  }).addTo(map);
+
+  // Project site markers (on top of NRHP layer)
+  const mkIcon = (color) => L.divIcon({
+    html: `<div style="width:14px;height:14px;border-radius:50%;background:${color};border:2.5px solid white;box-shadow:0 2px 8px rgba(0,0,0,.5)"></div>`,
+    className: '', iconSize:[14,14], iconAnchor:[7,7], popupAnchor:[0,-10]
+  });
+
+  sitesWithCoords.forEach(s => {
+    const tf = s.projects.reduce((n,p)=>n+(+p.grantAmount||0),0);
+    const statuses = [...new Set(s.projects.map(p=>p.status))];
+    const iconColor = statuses.includes('Active') ? '#22d3a0' : statuses.includes('Planning') ? '#f59e0b' : s.projects.length === 0 ? '#f59e0b' : '#38bdf8';
+    const popup = L.popup({ maxWidth:280, className:'mn-popup' }).setContent(`
+      <div style="font-family:'DM Sans',sans-serif;padding:4px">
+        <div style="font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:#94a3b8;margin-bottom:4px">${esc(s.propertyType)} · YOUR DATABASE</div>
+        <div style="font-size:15px;font-weight:700;color:#f1f5f9;margin-bottom:2px;line-height:1.3">${esc(s.name)}</div>
+        <div style="font-size:12px;color:#64748b;margin-bottom:8px">${esc(s.city)}, ${esc(s.county)} County${s.congressionalDistrict?' · '+esc(s.congressionalDistrict):''}</div>
+        ${s.nrhpListed?`<span style="background:#22d3a022;color:#22d3a0;border:1px solid #22d3a044;padding:2px 8px;border-radius:12px;font-size:11px;font-weight:600">NRHP Listed${s.nrhpYear?' '+s.nrhpYear:''}</span>`:''}
+        <div style="margin-top:10px;padding-top:10px;border-top:1px solid #1e2d45;font-size:12px;color:#94a3b8">
+          <strong style="color:#e2e8f0">${s.projects.length}</strong> project${s.projects.length!==1?'s':''} · <strong style="color:#22d3a0">${fmt$(tf)}</strong>
+        </div>
+        <button onclick="showView('site','${s.id}')" style="margin-top:10px;width:100%;padding:7px;border-radius:6px;border:none;background:#22d3a0;color:#021a0e;font-weight:700;font-size:12px;cursor:pointer;font-family:'DM Sans',sans-serif">View Site →</button>
+      </div>`);
+    const marker = L.marker([s.lat, s.lng], { icon: mkIcon(iconColor), zIndexOffset: 1000 }).addTo(map).bindPopup(popup);
+    window._leafletMarkers[s.id] = marker;
+  });
+
+  if (sitesWithCoords.length > 0) {
+    map.fitBounds(bounds, { padding: [40,40] });
+  } else {
+    map.setView([46.5,-94.3], 6);
+  }
+
+  // Load NRHP layer after map is ready
+  loadNRHPLayer(map);
+}
+
+function zoomToSite(siteId) {
+  const s = getSite(siteId);
+  if (!s || !s.lat || !s.lng || !window._leafletMap) { if (s) showView('site', siteId); return; }
+  window._leafletMap.setView([s.lat, s.lng], 16, { animate: true });
+  if (window._leafletMarkers[siteId]) window._leafletMarkers[siteId].openPopup();
+}
+
+
+// ── NOMINATIM GEOCODING ──
+async function geocodeAddress() {
+  const btn = document.getElementById('geocode-btn');
+  const addr = document.getElementById('f-address').value.trim();
+  const city = document.getElementById('f-city').value.trim();
+  const county = document.getElementById('f-county').value;
+
+  const query = [addr, city, county ? county+' County' : '', 'Minnesota', 'USA'].filter(Boolean).join(', ');
+  if (!query.replace(/,/g,'').trim()) { showToast('Enter an address or city first.', 'warn'); return; }
+
+  btn.textContent = 'Searching…';
+  btn.disabled = true;
+
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query)}&limit=5&countrycodes=us&addressdetails=1`;
+    const res = await fetch(url, { headers: { 'Accept-Language': 'en-US,en', 'User-Agent': 'MN-Historic-Properties-DB/1.0' } });
+    const results = await res.json();
+
+    if (!results || results.length === 0) {
+      showToast('No results found. Try a more specific address.', 'warn');
+      btn.textContent = '◎ Geocode Address';
+      btn.disabled = false;
+      return;
+    }
+
+    // Prefer results in Minnesota
+    const mnResult = results.find(r => r.display_name && r.display_name.includes('Minnesota')) || results[0];
+    const lat = parseFloat(mnResult.lat);
+    const lng = parseFloat(mnResult.lon);
+
+    document.getElementById('f-lat').value = lat.toFixed(6);
+    document.getElementById('f-lng').value = lng.toFixed(6);
+
+    // Auto-fill county if blank
+    if (!document.getElementById('f-county').value && mnResult.address && mnResult.address.county) {
+      const countyName = mnResult.address.county.replace(' County','').trim();
+      const sel = document.getElementById('f-county');
+      for (let opt of sel.options) { if (opt.value === countyName) { sel.value = countyName; break; } }
+    }
+
+    // Show preview map
+    const preview = document.getElementById('geocode-preview');
+    if (preview) {
+      preview.style.display = 'block';
+      preview.innerHTML = `<div style="font-size:11px;color:#22d3a0;margin-bottom:6px">✓ Found: ${esc(mnResult.display_name.split(',').slice(0,3).join(','))}</div>
+        <div id="geocode-map" style="height:160px;border-radius:6px;overflow:hidden;border:1px solid #1a2535"></div>`;
+      setTimeout(() => {
+        if (!window.L) return;
+        if (window._geocodeMap) { try { window._geocodeMap.remove(); } catch(e){} }
+        const gmap = L.map('geocode-map', { zoomControl: false, attributionControl: false });
+        window._geocodeMap = gmap;
+        L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri', maxZoom: 19 }).addTo(gmap);
+        const icon = L.divIcon({ html: '<div style="width:14px;height:14px;border-radius:50%;background:#22d3a0;border:2.5px solid white;box-shadow:0 2px 8px rgba(0,0,0,.5)"></div>', className:'', iconSize:[14,14], iconAnchor:[7,7] });
+        L.marker([lat, lng], { icon }).addTo(gmap);
+        gmap.setView([lat, lng], 15);
+      }, 60);
+    }
+
+    showToast(`Coordinates set: ${lat.toFixed(4)}, ${lng.toFixed(4)}`);
+  } catch(err) {
+    showToast('Geocoding failed. Check your internet connection.', 'warn');
+    console.error('Geocode error:', err);
+  }
+
+  btn.textContent = '◎ Geocode Address';
+  btn.disabled = false;
+}
+
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SITE DETAIL
+// ══════════════════════════════════════════════════════════════════════════════
+function renderSiteDetail(el, siteId) {
+  const s = getSite(siteId);
+  if (!s) { showView('list'); return; }
+  const tf = s.projects.reduce((n,p)=>n+(+p.grantAmount||0),0);
+
+  const projHtml = s.projects.length === 0
+    ? '<div class="empty-projects">No projects recorded yet — add the first project or phase for this site.</div>'
+    : `<div class="proj-list">${s.projects.map(p => renderProjCard(s.id, p)).join('')}</div>`;
+
+  el.innerHTML = `
+    <button class="back-btn" onclick="showView('list')">← Back to Sites</button>
+    ${s.lat && s.lng ? '<div id=\"mini-map\" style=\"height:200px;border-radius:10px;overflow:hidden;margin-bottom:20px;border:1px solid #1a2535\" title=\"Click to interact\"></div>' : ''}
+    <div class="site-card">
+      <div class="site-card-inner">
+        <div style="flex:1;min-width:0">
+          <div class="eyebrow">${esc(s.propertyType)}</div>
+          <h2 class="site-name-h">${esc(s.name)}</h2>
+          <div class="site-addr">${esc(s.address)}</div>
+          <div class="site-tags">
+            ${chip(s.nrhpListed?'#22d3a0':'#475569', s.nrhpListed?('NRHP Listed'+(s.nrhpYear?' '+s.nrhpYear:'')):'Not NRHP Listed')}
+            ${chip('#64748b', s.county+' County')}
+            ${s.congressionalDistrict ? chip('#a78bfa', s.congressionalDistrict) : ''}
+            ${s.projects.length > 0 ? chip('#38bdf8', s.projects.length+' Project'+(s.projects.length!==1?'s':'')) : ''}
+            ${tf > 0 ? chip('#22d3a0', fmt$(tf)) : ''}
+          </div>
+          ${s.notes ? `<div class="site-notes">${esc(s.notes)}</div>` : ''}
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-default" onclick="showView('editSite','${s.id}')">Edit Site</button>
+          <button class="btn btn-danger" onclick="deleteSite('${s.id}')">Delete</button>
+        </div>
+      </div>
+    </div>
+    <div class="sec-bar">
+      <div class="sec-title">Projects & Phases</div>
+      <button class="add-proj-btn" onclick="showView('addProject','${s.id}')">+ Add Project</button>
+    </div>
+    ${projHtml}`;
+
+  // Add mini map if site has coordinates
+  if (s.lat && s.lng) {
+    setTimeout(() => initMiniMap(s), 80);
+  }
+}
+
+function initMiniMap(s) {
+  const el = document.getElementById('mini-map');
+  if (!el || !window.L) return;
+  if (window._miniMap) { try { window._miniMap.remove(); } catch(e){} window._miniMap = null; }
+  const map = L.map('mini-map', { zoomControl: false, attributionControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, touchZoom: false });
+  window._miniMap = map;
+  L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: '© Esri', maxZoom: 19 }).addTo(map);
+  const icon = L.divIcon({ html: '<div style="width:16px;height:16px;border-radius:50%;background:#22d3a0;border:3px solid white;box-shadow:0 2px 8px rgba(0,0,0,.5)"></div>', className:'', iconSize:[16,16], iconAnchor:[8,8] });
+  L.marker([s.lat, s.lng], { icon }).addTo(map);
+  map.setView([s.lat, s.lng], 15);
+  el.addEventListener('click', () => { map.dragging.enable(); map.scrollWheelZoom.enable(); });
+}
+function renderProjCard(siteId, p) {
+  const metaItems = [
+    ['Date Funded', fmtDate(p.dateFunded), 'purple'],
+    ['Date Completed', fmtDate(p.dateCompleted), 'purple'],
+    ['Grantee', p.grantee, ''],
+    ['Grant Program', p.grantProgram, ''],
+    ['Funding Source', p.fundingSource, ''],
+    ['Grant Amount', fmt$(p.grantAmount), 'green'],
+  ].filter(([,v]) => v && v !== '—');
+
+  const teamHtml = p.team && p.team.length > 0 ? `
+    <div class="team-wrap">
+      <div class="team-lbl">Design / Research Team</div>
+      <div class="team-chips">${p.team.map(t=>`
+        <div class="team-chip">
+          <div class="team-role">${esc(t.role)}</div>
+          <div class="team-firm">${esc(t.firm)}</div>
+          ${t.contact ? `<div class="team-contact">${esc(t.contact)}</div>` : ''}
+        </div>`).join('')}
+      </div>
+    </div>` : '';
+
+  return `<div class="proj-card">
+    <div class="proj-card-top">
+      <div style="flex:1;min-width:0">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          ${statusChip(p.status)}
+          ${chip('#64748b', p.type)}
+        </div>
+        <div class="proj-name">${esc(p.name)}</div>
+        ${p.description ? `<div class="proj-desc">${esc(p.description)}</div>` : ''}
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-default" onclick="showView('editProject','${siteId}','${p.id}')">Edit</button>
+        <button class="btn btn-danger" onclick="deleteProj('${siteId}','${p.id}')">Delete</button>
+      </div>
+    </div>
+    ${metaItems.length ? `<div class="meta-grid">${metaItems.map(([k,v,cls])=>`
+      <div class="meta-item">
+        <div class="meta-k">${esc(k)}</div>
+        <div class="meta-v ${cls}">${esc(v)}</div>
+      </div>`).join('')}</div>` : ''}
+    ${teamHtml}
+  </div>`;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// SITE FORM
+// ══════════════════════════════════════════════════════════════════════════════
+function renderSiteForm(el, siteId) {
+  const s = siteId ? getSite(siteId) : null;
+  const d = s || {name:'',address:'',city:'',county:'',congressionalDistrict:'',lat:'',lng:'',nrhpListed:false,nrhpYear:'',propertyType:'',notes:''};
+
+  el.innerHTML = `
+    <div class="form-card">
+      <div class="form-bread">${s ? 'Editing site' : 'New site'}</div>
+      <h2 class="form-h">${s ? 'Edit Site Details' : 'Add New Site'}</h2>
+      <div class="form-grid">
+        <div class="span2"><label class="field-label">Site Name *</label><input class="inp" id="f-name" value="${esc(d.name)}" placeholder="e.g. Landmark Center"/></div>
+        <div class="span2"><label class="field-label">Street Address</label><input class="inp" id="f-address" value="${esc(d.address)}" placeholder="Full street address"/></div>
+        <div><label class="field-label">City *</label><input class="inp" id="f-city" value="${esc(d.city)}"/></div>
+        <div><label class="field-label">County</label>
+          <select class="inp" id="f-county"><option value="">Select county…</option>${MN_COUNTIES.map(c=>`<option${d.county===c?' selected':''}>${esc(c)}</option>`).join('')}</select>
+        </div>
+        <div><label class="field-label">Congressional District</label>
+          <select class="inp" id="f-district"><option value="">Select district…</option>${MN_DISTRICTS.map(v=>`<option${d.congressionalDistrict===v?' selected':''}>${esc(v)}</option>`).join('')}</select>
+        </div>
+        <div><label class="field-label">Property Type</label>
+          <select class="inp" id="f-proptype"><option value="">Select type…</option>${PROPERTY_TYPES.map(t=>`<option${d.propertyType===t?' selected':''}>${esc(t)}</option>`).join('')}</select>
+        </div>
+        <div><label class="field-label">Latitude</label><input class="inp" id="f-lat" type="number" step="any" value="${esc(d.lat||'')}" placeholder="e.g. 44.9439"/></div>
+        <div><label class="field-label">Longitude</label><input class="inp" id="f-lng" type="number" step="any" value="${esc(d.lng||'')}" placeholder="e.g. -93.0932"/></div>
+        <div class="span2">
+          <button id="geocode-btn" class="btn btn-default" type="button" onclick="geocodeAddress()" style="display:flex;align-items:center;gap:8px;border-color:#22d3a044;color:#22d3a0">
+            ◎ Geocode Address
+          </button>
+          <div id="geocode-preview" style="display:none;margin-top:10px"></div>
+        </div>
+        <div class="span2">
+          <label class="field-label">NRHP Status</label>
+          <div style="display:flex;align-items:center;gap:16px;padding-top:6px">
+            <label style="display:flex;gap:8px;align-items:center;cursor:pointer;color:#64748b;font-size:13px">
+              <input type="checkbox" id="f-nrhp" ${d.nrhpListed?'checked':''} style="width:15px;height:15px;accent-color:#22d3a0" onchange="document.getElementById('f-nrhpyr').style.display=this.checked?'block':'none'"/>
+              Listed on National Register of Historic Places
+            </label>
+            <input class="inp" id="f-nrhpyr" type="number" value="${esc(d.nrhpYear||'')}" placeholder="Year" style="width:100px;display:${d.nrhpListed?'block':'none'}"/>
+          </div>
+        </div>
+        <div class="span2"><label class="field-label">Notes</label><textarea class="inp" id="f-notes" style="height:80px">${esc(d.notes)}</textarea></div>
+      </div>
+      <div class="form-foot">
+        <button class="btn btn-default" onclick="${s?`showView('site','${s.id}')`:`showView('list')`}">Cancel</button>
+        <button class="btn btn-primary" onclick="submitSiteForm(${s?`'${s.id}'`:'null'})">${s?'Save Changes':'Add Site'}</button>
+      </div>
+    </div>`;
+}
+
+function submitSiteForm(siteId) {
+  const name = document.getElementById('f-name').value.trim();
+  const city = document.getElementById('f-city').value.trim();
+  if (!name) { alert('Site name required.'); return; }
+  if (!city) { alert('City required.'); return; }
+  const data = {
+    name, city,
+    address: document.getElementById('f-address').value.trim(),
+    county: document.getElementById('f-county').value,
+    congressionalDistrict: document.getElementById('f-district').value,
+    propertyType: document.getElementById('f-proptype').value,
+    lat: parseFloat(document.getElementById('f-lat').value) || null,
+    lng: parseFloat(document.getElementById('f-lng').value) || null,
+    nrhpListed: document.getElementById('f-nrhp').checked,
+    nrhpYear: document.getElementById('f-nrhpyr').value,
+    notes: document.getElementById('f-notes').value.trim(),
+  };
+  if (siteId) {
+    const s = getSite(siteId);
+    Object.assign(s, data);
+    persistData(); showToast('Site saved.'); showView('site', siteId);
+  } else {
+    const newSite = {...data, id: uid(), projects: []};
+    sites.push(newSite);
+    persistData(); showToast('Site added.'); showView('site', newSite.id);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// PROJECT FORM
+// ══════════════════════════════════════════════════════════════════════════════
+let formTeam = [];
+
+function renderProjForm(el, siteId, projId) {
+  const s = getSite(siteId);
+  const p = projId ? getProj(siteId, projId) : null;
+  const d = p || {name:'',type:'',status:'Planning',dateFunded:'',dateCompleted:'',fundingSource:'',grantProgram:'',grantAmount:'',grantee:'',description:'',team:[]};
+  formTeam = JSON.parse(JSON.stringify(d.team || []));
+
+  el.innerHTML = `
+    <div class="form-card">
+      <div class="form-bread"><span>${esc(s?s.name:'')}</span> › ${p?'Editing project':'New project'}</div>
+      <h2 class="form-h">${p?'Edit Project':'Add New Project'}</h2>
+      <div class="form-grid">
+        <div class="span2"><label class="field-label">Project Name *</label><input class="inp" id="fp-name" value="${esc(d.name)}" placeholder="e.g. Exterior Masonry Rehabilitation"/></div>
+        <div><label class="field-label">Project Type</label>
+          <select class="inp" id="fp-type"><option value="">Select type…</option>${PROJECT_TYPES.map(t=>`<option${d.type===t?' selected':''}>${esc(t)}</option>`).join('')}</select>
+        </div>
+        <div><label class="field-label">Status</label>
+          <select class="inp" id="fp-status">${STATUSES.map(st=>`<option${d.status===st?' selected':''}>${esc(st)}</option>`).join('')}</select>
+        </div>
+        <div><label class="field-label">Date Funded</label><input class="inp" id="fp-funded" type="date" value="${esc(d.dateFunded||'')}"/></div>
+        <div><label class="field-label">Date Completed</label><input class="inp" id="fp-completed" type="date" value="${esc(d.dateCompleted||'')}"/></div>
+        <div><label class="field-label">Grant Amount ($)</label><input class="inp" id="fp-amount" type="number" value="${esc(d.grantAmount||'')}" placeholder="e.g. 75000"/></div>
+        <div><label class="field-label">Funding Source</label>
+          <select class="inp" id="fp-source"><option value="">Select source…</option>${FUNDING_SOURCES.map(f=>`<option${d.fundingSource===f?' selected':''}>${esc(f)}</option>`).join('')}</select>
+        </div>
+        <div class="span2"><label class="field-label">Grant Program</label><input class="inp" id="fp-program" value="${esc(d.grantProgram||'')}" placeholder="e.g. MN SHPO CLG Grant"/></div>
+        <div class="span2"><label class="field-label">Grantee Organization</label><input class="inp" id="fp-grantee" value="${esc(d.grantee||'')}" placeholder="e.g. City of Minneapolis"/></div>
+        <div class="span2"><label class="field-label">Project Description</label><textarea class="inp" id="fp-desc" style="height:80px">${esc(d.description||'')}</textarea></div>
+      </div>
+      <div class="team-form-section">
+        <div class="team-form-header">
+          <div class="team-form-title">Design / Research Team</div>
+          <button class="add-member-btn" onclick="addFormTeamMember()">+ Add Member</button>
+        </div>
+        <div id="team-rows"></div>
+      </div>
+      <div class="form-foot">
+        <button class="btn btn-default" onclick="showView('site','${siteId}')">Cancel</button>
+        <button class="btn btn-primary" onclick="submitProjForm('${siteId}',${p?`'${p.id}'`:'null'})">${p?'Save Changes':'Add Project'}</button>
+      </div>
+    </div>`;
+  renderTeamRows();
+}
+
+function renderTeamRows() {
+  const el = document.getElementById('team-rows');
+  if (!el) return;
+  if (formTeam.length === 0) { el.innerHTML = '<p class="no-team-msg">No team members yet.</p>'; return; }
+  el.innerHTML = formTeam.map((t,i) => `
+    <div class="team-form-row">
+      <select class="inp" style="flex:0 0 148px" onchange="formTeam[${i}].role=this.value">
+        <option value="">Role…</option>${ROLES.map(r=>`<option${t.role===r?' selected':''}>${esc(r)}</option>`).join('')}
+      </select>
+      <input class="inp" style="flex:2" value="${esc(t.firm)}" placeholder="Firm / organization" oninput="formTeam[${i}].firm=this.value"/>
+      <input class="inp" style="flex:2" value="${esc(t.contact)}" placeholder="Email or phone" oninput="formTeam[${i}].contact=this.value"/>
+      <button class="rm-btn" onclick="removeFormTeamMember(${i})">✕</button>
+    </div>`).join('');
+}
+
+function addFormTeamMember() { formTeam.push({firm:'',role:'',contact:''}); renderTeamRows(); }
+function removeFormTeamMember(i) { formTeam.splice(i,1); renderTeamRows(); }
+
+function submitProjForm(siteId, projId) {
+  const name = document.getElementById('fp-name').value.trim();
+  if (!name) { alert('Project name required.'); return; }
+  const data = {
+    name,
+    type: document.getElementById('fp-type').value,
+    status: document.getElementById('fp-status').value,
+    dateFunded: document.getElementById('fp-funded').value,
+    dateCompleted: document.getElementById('fp-completed').value,
+    grantAmount: parseFloat(document.getElementById('fp-amount').value) || null,
+    fundingSource: document.getElementById('fp-source').value,
+    grantProgram: document.getElementById('fp-program').value.trim(),
+    grantee: document.getElementById('fp-grantee').value.trim(),
+    description: document.getElementById('fp-desc').value.trim(),
+    team: JSON.parse(JSON.stringify(formTeam)),
+  };
+  const s = getSite(siteId);
+  if (projId) {
+    const idx = s.projects.findIndex(p=>p.id===projId);
+    s.projects[idx] = {...s.projects[idx], ...data};
+    persistData(); showToast('Project saved.'); showView('site', siteId);
+  } else {
+    s.projects.push({...data, id: uid()});
+    persistData(); showToast('Project added.'); showView('site', siteId);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// DELETE
+// ══════════════════════════════════════════════════════════════════════════════
+function deleteSite(siteId) {
+  if (!confirm('Delete this site and all its projects?')) return;
+  sites = sites.filter(s=>s.id!==siteId);
+  persistData(); showToast('Site deleted.','warn'); showView('list');
+}
+
+function deleteProj(siteId, projId) {
+  if (!confirm('Delete this project?')) return;
+  const s = getSite(siteId);
+  s.projects = s.projects.filter(p=>p.id!==projId);
+  persistData(); showToast('Project deleted.','warn'); showView('site', siteId);
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// CSV EXPORT
+// ══════════════════════════════════════════════════════════════════════════════
+function exportCSV() {
+  const rows=[['Site','Address','City','County','Congressional District','NRHP Listed','Property Type','Project','Type','Status','Date Funded','Date Completed','Funding Source','Grant Program','Amount','Grantee','Description','Team']];
+  sites.forEach(s=>{
+    if(!s.projects.length){rows.push([s.name,s.address,s.city,s.county,s.congressionalDistrict||'',s.nrhpListed?'Yes':'No',s.propertyType,...Array(11).fill('')]);return;}
+    s.projects.forEach(p=>rows.push([s.name,s.address,s.city,s.county,s.congressionalDistrict||'',s.nrhpListed?'Yes':'No',s.propertyType,p.name,p.type,p.status,p.dateFunded||'',p.dateCompleted||'',p.fundingSource,p.grantProgram,p.grantAmount||'',p.grantee,p.description,(p.team||[]).map(t=>`${t.role}: ${t.firm}`).join('; ')]));
+  });
+  const csv=rows.map(r=>r.map(c=>`"${String(c||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
+  a.download='mn-historic-properties.csv';
+  a.click();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+// INIT
+// ══════════════════════════════════════════════════════════════════════════════
+sites = loadData();
+showView('list');
+
+</script>
+</body>
+</html>
